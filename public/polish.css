@@ -630,8 +630,7 @@ html main:focus { outline: 0 !important; }
 
 /* ---------- our story ---------- */
 .story-section {
-  background-color: var(--topbar-bg);
-  background-image: var(--pattern), var(--pattern), var(--foot-bg);
+  background: none;
 }
 
 .story-head { text-align: center; }
@@ -916,7 +915,7 @@ body { background-color: var(--bg); background-image: none; }
   position: relative;
   border-top: 0;
     background-color: var(--topbar-bg);
-  background-image: var(--pattern), var(--pattern), var(--foot-bg);
+    background-image: var(--foot-bg);
 }
 .site-footer::before {            /* gold hairline that fades out at both ends, with a small diamond in the middle */
   content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--foot-rule);
@@ -1068,11 +1067,6 @@ html, body { max-width: 100%; overflow-x: clip; }
 .mf-line { margin: 14px 0 0; padding: 12px 16px; border-left: 2px solid var(--gold); border-radius: 0 var(--r-control) var(--r-control) 0;
   background: rgba(16, 37, 30, .7); font-size: 14.5px; line-height: 1.6; color: var(--ink); text-align: left; }
 
-  /* CHANGE 3: the live total inside the Standard Menu note */
-.mf-total { font-weight: 600; color: var(--gold) !important; }
-.mf-rate-note { margin: 10px 0 0; padding: 10px 14px; border: 1px solid var(--gold); border-radius: var(--r-control); background: rgba(205, 168, 106, .08); color: var(--gold); }
-.mf-rate-note p { margin: 0; font-size: 14px; line-height: 1.5; font-weight: 600; }
-.mf-rate-note .te { margin-top: 3px; font-family: 'Noto Sans Telugu', 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; }
 
 /* CHANGE 5: planner background = gold light from the top + lotus pattern + soft green fade */
 .planner {
@@ -1098,3 +1092,117 @@ html, body { max-width: 100%; overflow-x: clip; }
   .nav nav a, .footer-links a, .ft-grid a { min-height: 44px; display: inline-flex; align-items: center; }
 }
 @media (pointer: coarse) { .footer-links a, .ft-grid a { min-width: 44px; } }
+
+/* founder: lotus background only behind the photo, plain area for the text */
+.story-photo { isolation: isolate; }
+.story-photo::before {
+  content: ""; position: absolute; inset: -28px; z-index: -1;
+  border-radius: 36px;
+  background-color: var(--topbar-bg);
+  background-image: var(--pattern), var(--pattern), var(--foot-bg);
+  border: 1px solid rgba(205, 168, 106, .3);
+}
+@media (max-width: 900px) { .story-photo::before { inset: -16px; border-radius: 28px; } }
+.story-copy .story-text { color: #e0dacb; }
+
+/* page order: Taste, Menus, Events, Foundation, Contact */
+#home { display: flex; flex-direction: column; }
+#home > .hero-cinema { order: 0 !important; }
+#home > .marquee { order: 1 !important; }
+#home > #signature { order: 2 !important; }
+#home > #menu { order: 3 !important; }
+#home > #gallery { order: 4 !important; }
+#home > #story { order: 5 !important; }
+#home > #contact { order: 6 !important; }
+
+/* ---------- several meals: one tab per ticked meal (in "Pick your dishes") ---------- */
+.meal-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 1280px; margin: 0 auto 18px; }
+.mt-tab {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 10px 8px 18px; cursor: pointer;
+  font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: #0a1b16;
+  border: 1px solid var(--line); border-radius: 999px;
+  transition: border-color var(--t-fast), background var(--t-fast), color var(--t-fast);
+}
+.mt-tab:hover { border-color: rgba(205, 168, 106, .6); }
+.mt-tab .mt-n {
+  min-width: 26px; height: 26px; padding: 0 7px; display: inline-grid; place-items: center; border-radius: 999px;
+  font-size: 13px; font-weight: 700; color: #0c1d18; background: var(--gold);
+}
+.mt-tab.empty .mt-n { color: var(--muted); background: transparent; border: 1px solid var(--line); }
+.mt-tab.active { border-color: var(--gold); background: linear-gradient(135deg, rgba(205, 168, 106, .22), rgba(16, 37, 30, .85)); }
+.mt-tab.active .mt-name { color: var(--gold); }
+.mt-tab:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@media (max-width: 560px) { .meal-tabs { justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; } .mt-tab { flex: none; white-space: nowrap; } }
+
+/* ---------- step 1: a Standard / All Events choice for each ticked Lunch or Dinner ---------- */
+.mf-rows { display: grid; gap: 18px; }
+.mf-row-meal { color: var(--gold); font-weight: 700; margin-right: 4px; }
+.mf-type { margin-top: 4px; }
+.mf-keep { color: var(--gold); }
+.meal-tabs[hidden] { display: none; }
+.mf-counts { max-width: 1280px; margin: 0 auto 14px; }
+
+/* service staff: one row per chosen meal (name on the left, - [ n ] + on the right) */
+.qs-step[hidden] { display: none; }
+.staff-rows { display: grid; gap: 10px; margin-bottom: 4px; }
+.staff-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-control, 10px);
+}
+.staff-meal { font-weight: 600; color: var(--ink); }
+.staff-row .qs-step { flex: none; }
+
+/* highlighted tip (e.g. "Not sure? Leave it at 0 ..."): gold edge, raised ground, main text colour */
+.qf-help.qf-tip {
+  margin-top: 14px; padding: 12px 16px; font-size: 14px; line-height: 1.6; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--gold); border-radius: var(--r-control, 10px);
+}
+
+/* ================= Step 1 groups, one card per meal, boys + girls staff ================= */
+.qf-grid .qf-sub { grid-column: 1 / -1; margin: 14px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--line);
+  font-family: inherit; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+.qf-grid .qf-sub:first-child { margin-top: 0; }
+.qf-sub[hidden], .mt-rows[hidden] { display: none; }
+
+.mt-rows { display: grid; gap: 10px; }
+.mt-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(150px, 1.3fr) minmax(120px, 1fr); gap: 14px; align-items: end;
+  padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-control, 10px); }
+.mt-name { align-self: center; font-size: 16px; font-weight: 600; color: var(--gold); }
+.qf-grid .mt-field { display: block; margin: 0; font-size: 12px; color: var(--muted); }
+.qf-grid .mt-field select, .qf-grid .mt-field input { margin-top: 6px; }
+.mt-same { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--gold); font: inherit; font-size: 14px;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 640px) {
+  .mt-row { grid-template-columns: 1fr 1fr; }
+  .mt-name { grid-column: 1 / -1; }
+}
+
+.qf-field > .qf-legend { margin-bottom: 6px; }
+.staff-hint { margin: 0 0 16px; }
+.staff-rows { margin-top: 0; }
+.staff-pair { display: flex; flex-wrap: wrap; gap: 14px 28px; }
+.staff-who { display: flex; align-items: center; gap: 10px; }
+.staff-who-l { min-width: 46px; font-size: 13px; color: var(--muted); }
+.staff-row .qs-step { gap: 6px; }
+.staff-row .qs-step input { width: 58px; }
+@media (max-width: 640px) {
+  .staff-row { align-items: flex-start; }
+  .staff-pair { width: 100%; justify-content: space-between; }
+}
+
+/* serving style: one row per meal */
+.style-rows { display: grid; gap: 22px; }
+.style-meal { display: block; margin-bottom: 10px; font-size: 16px; font-weight: 600; color: var(--gold); }
+
+/* ---- Device comfort: phones, iPad, Android tablets ---- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a, button, select, input, textarea, label, summary, [role="button"], [role="radio"] { touch-action: manipulation; }
+@media (pointer: coarse) {
+  /* 16px stops iPhone and iPad zooming in when a field is tapped (the old rule only covered phones under 700px) */
+  .qf-grid input, .qf-grid select, .qf-grid textarea, .ls-vendor input { font-size: 16px; }
+}
+@media (max-width: 700px) {
+  /* keep the confirmation and PDF button clear of the iPhone home bar */
+  #quote-result { scroll-margin-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); }
+}
+#quote-result .outline { min-height: 44px; margin-top: 14px; }

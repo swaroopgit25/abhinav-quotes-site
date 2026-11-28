@@ -49,22 +49,159 @@
   $('q-date').min = today.toISOString().slice(0, 10);
   $('q-date').value = today.toISOString().slice(0, 10);
 
-  // meal changes -> event times change + only that meal's dishes are shown
-    window.mealSession = 'Morning';
+    // ---- which meals the customer chose (one or more) ----
+  window.mealSession = 'Morning';
+  const sel = [];                    // chosen meals, in the order of MEALS above
+  const store = {};                  // per meal: { picked, style, plate, time }
+  const order = Object.keys(MEALS);
+  let active = null;                 // the meal whose dishes are on screen right now
+  function rec(n) { return store[n] || (store[n] = { picked: [], style: null, plate: '', time: '', guests: '', staff: 0, boys: 0, girls: 0 }); }
   function mealRange(name) { const m = MEALS[name]; return m.sessions ? (m.sessions[window.mealSession] || m.sessions.Morning) : m; }
-   function mealLabel(name) {
+  function mealLabel(name) {
     const base = MEALS[name].sessions ? name + ' (' + window.mealSession + ')' : name;
-    return base + (window.menuModeLabel ? window.menuModeLabel(name) : '');   // adds " - Standard Menu (Rs. 290/plate)" for lunch
+    return base + (window.menuModeLabel ? window.menuModeLabel(name) : '');
   }
-  function fillTimes() { const r = mealRange($('q-meal').value); fill($('q-time'), times(r.from, r.to), 'Select time'); }
-  window.refillTimes = fillTimes;
+
+  // one Event time dropdown for every chosen meal (the plain #q-time stays hidden)
+  const timeLab = $('q-time').closest('label');
+  timeLab.classList.add('qf-synced');
+  $('q-guests').closest('label').classList.add('qf-synced');   // the single guests box is replaced by one box per meal (below)
+    // one tidy card per chosen meal: meal name | time | guests (replaces the long list of loose boxes)
+  const rowsHead = el('h4', 'qf-sub wide', 'Time and guests for each meal'); rowsHead.id = 'mt-head'; rowsHead.hidden = true;
+  const rowsBox = el('div', 'mt-rows wide'); rowsBox.id = 'mt-rows'; rowsBox.hidden = true;
+  const guestLab = $('q-guests').closest('label');
+  guestLab.parentNode.insertBefore(rowsHead, guestLab.nextSibling);
+  rowsHead.parentNode.insertBefore(rowsBox, rowsHead.nextSibling);
+  function mirrorTime() {
+    if (!active) return;
+    const r = mealRange(active);
+    fill($('q-time'), times(r.from, r.to), 'Select time');
+    $('q-time').value = rec(active).time || '';
+  }
+    function renderTimes() {
+    rowsBox.innerHTML = '';
+    rowsHead.hidden = rowsBox.hidden = !sel.length;
+    sel.forEach(function (n) {
+      const row = el('div', 'mt-row');
+      row.appendChild(el('b', 'mt-name', n));
+
+      const tl = el('label', 'mt-field'); tl.appendChild(el('span', '', 'Event time'));
+      const s = document.createElement('select'); s.dataset.meal = n;
+      const r = mealRange(n);
+      fill(s, times(r.from, r.to), 'Select time');
+      if (rec(n).time && Array.prototype.some.call(s.options, function (o) { return o.value === rec(n).time; })) s.value = rec(n).time;
+      else rec(n).time = '';
+      s.addEventListener('change', function () { rec(n).time = s.value; mirrorTime(); });
+      tl.appendChild(s);
+
+      const gl = el('label', 'mt-field'); gl.appendChild(el('span', '', 'Number of guests'));
+      const gi = document.createElement('input');
+      gi.type = 'number'; gi.min = '1'; gi.inputMode = 'numeric'; gi.placeholder = 'e.g. 150'; gi.dataset.meal = n;
+      gi.value = rec(n).guests || '';
+      gi.addEventListener('input', function () { rec(n).guests = gi.value.trim(); syncGuests(); });
+      gl.appendChild(gi);
+
+      row.appendChild(tl); row.appendChild(gl); rowsBox.appendChild(row);
+    });
+    if (sel.length > 1) {      // one tap copies the guest number to every meal
+      const same = el('button', 'mt-same', 'Same number of guests for every meal'); same.type = 'button';
+      same.addEventListener('click', function () {
+        let v = ''; sel.forEach(function (n) { if (!v && rec(n).guests) v = rec(n).guests; });
+        if (!v) { const f = rowsBox.querySelector('input'); if (f) f.focus(); return; }
+        sel.forEach(function (n) { rec(n).guests = v; });
+        Array.prototype.forEach.call(rowsBox.querySelectorAll('input[data-meal]'), function (i) { i.value = v; });
+        syncGuests();
+      });
+      rowsBox.appendChild(same);
+    }
+    syncGuests();
+  }
+  // the hidden #q-guests keeps the biggest crowd, so anything that still reads one guest number gets a sensible one
+  function syncGuests() {
+    let top = 0; sel.forEach(function (n) { top = Math.max(top, parseInt(rec(n).guests, 10) || 0); });
+    $('q-guests').value = top ? String(top) : '';
+  }
+  window.refillTimes = function () { renderTimes(); mirrorTime(); };
+
   function onMeal() {
-    const m = MEALS[$('q-meal').value];
-    fillTimes();
-    window.setMealFilter(m.cats, $('q-meal').value);
+    const n = $('q-meal').value;
+    mirrorTime();
+    window.setMealFilter(MEALS[n].cats, n);
   }
   $('q-meal').addEventListener('change', onMeal);
   onMeal();
+
+  // ---- tabs in "Pick your dishes": one per chosen meal (shown when there are two or more) ----
+  const tabBox = el('div', 'meal-tabs'); tabBox.setAttribute('role', 'tablist'); tabBox.setAttribute('aria-label', 'Meals'); tabBox.hidden = true;
+  document.querySelector('.builder').parentNode.insertBefore(tabBox, document.querySelector('.builder'));
+  function renderTabs() {
+    tabBox.innerHTML = '';
+    tabBox.hidden = sel.length < 2;
+    sel.forEach(function (n) {
+      const b = el('button', 'mt-tab' + (n === active ? ' active' : '')); b.type = 'button'; b.dataset.meal = n;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === active ? 'true' : 'false'); b.tabIndex = n === active ? 0 : -1;
+      b.appendChild(el('span', 'mt-name', n));
+      b.appendChild(el('span', 'mt-n', '0'));
+      b.addEventListener('click', function () { activate(n); });
+      tabBox.appendChild(b);
+    });
+    countTabs();
+  }
+  function countTabs() {
+    Array.prototype.forEach.call(tabBox.children, function (b) {
+      const n = b.dataset.meal, c = n === active ? window.getPicked().length : rec(n).picked.length;
+      b.lastChild.textContent = String(c);
+      b.classList.toggle('empty', c === 0);
+    });
+  }
+  document.addEventListener('pickedchange', countTabs);
+  tabBox.addEventListener('keydown', function (e) {
+    const items = Array.prototype.slice.call(tabBox.children), i = items.indexOf(document.activeElement);
+    if (i < 0) return;
+    let t = null;
+    if (e.key === 'ArrowRight') t = (i + 1) % items.length; else if (e.key === 'ArrowLeft') t = (i - 1 + items.length) % items.length;
+    if (t === null) return;
+    e.preventDefault(); items[t].click(); tabBox.children[t].focus();
+  });
+
+  function leave(name) {
+    const r = rec(name);
+    r.picked = window.getPicked().slice();
+    r.style = window.getPlateStyle ? window.getPlateStyle() : null;
+    r.plate = '';
+    if (r.picked.length) plateImage().then(function (png) { r.plate = png; });
+  }
+  function activate(name) {
+    if (name === active || !MEALS[name]) return;
+    if (active) leave(active);
+    active = name;
+    $('q-meal').value = name;
+    $('q-meal').dispatchEvent(new Event('change', { bubbles: true }));
+    const r = store[name];
+    if (r) { if (window.setPlateStyle) window.setPlateStyle(r.style); window.setPicked(r.picked); }
+    renderTabs();
+  }
+  function announce() { renderTimes(); mirrorTime(); renderTabs(); renderStaff(); renderStyles(); document.dispatchEvent(new Event('mealsselect')); }
+
+  window.mealSel = {
+    has: function (n) { return sel.indexOf(n) >= 0; },
+    list: function () { return sel.slice(); },
+    activate: activate,
+    toggle: function (n) {                       // returns false when the last chosen meal is tapped
+      const i = sel.indexOf(n);
+      if (i >= 0) {
+        if (sel.length === 1) return false;
+        sel.splice(i, 1);
+        if (active === n) { sel.length && activate(sel[0]); }
+      } else {
+        sel.push(n); sel.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+        if (!active) activate(n);
+      }
+      announce();
+      return true;
+    }
+  };
+  window.selectedMealNames = window.mealSel.list;
 
    // ---- service & preferences ----
   const pickedValue = function (name) { const r = document.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : ''; };
@@ -76,13 +213,89 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
     return out.length ? out.join(', ') : 'None';
   };
   const staffText = function (n) { return +n > 0 ? String(+n) : 'Please suggest'; };
+    const staffWord = function (d) { return d.staffType === 'Girls' ? 'girls' : (d.staffType === 'Boys & Girls' ? 'boys and girls' : 'boys'); };
 
-  // service boys: - / + buttons, always a whole number from 0 to 99
-  const staff = $('q-staff');
-  function setStaff(n) { n = Math.round(+n); staff.value = Math.max(0, Math.min(99, isNaN(n) ? 0 : n)); }
-  $('q-staff-minus').addEventListener('click', function () { setStaff(+staff.value - 1); });
-  $('q-staff-plus').addEventListener('click', function () { setStaff(+staff.value + 1); });
-  staff.addEventListener('change', function () { setStaff(staff.value); });
+    // service staff: one - / + stepper for EACH chosen meal (e.g. 1 for breakfast, 3 for lunch, 2 for snacks, 5 for dinner).
+  // The hidden #q-staff holds the total, which the crew animation and the management system read.
+  const staff = $('q-staff'), staffRows = $('staff-rows');
+  const needsStaff = function (n) { return window.mealNeedsStaff ? window.mealNeedsStaff(n) : true; };
+  const clampStaff = function (n) { n = Math.round(+n); return Math.max(0, Math.min(99, isNaN(n) ? 0 : n)); };
+    function staffTotal() {
+    let t = 0;
+    sel.forEach(function (n) { if (needsStaff(n)) { const r = rec(n); r.staff = clampStaff(r.boys) + clampStaff(r.girls); t += r.staff; } });
+    staff.value = String(t);
+    staff.dispatchEvent(new Event('input', { bubbles: true }));       // planner-motion.js redraws the crew from this
+  }
+  // how many boys and girls in total, for every chosen meal (planner-motion.js draws the crew from this)
+  function staffCounts() {
+    let b = 0, g = 0;
+    sel.forEach(function (n) { if (needsStaff(n)) { b += clampStaff(rec(n).boys); g += clampStaff(rec(n).girls); } });
+    return { boys: b, girls: g };
+  }
+  window.staffCounts = staffCounts;
+  const staffTypeNow = function () { const c = staffCounts(); return c.boys && c.girls ? 'Boys & Girls' : (c.girls ? 'Girls' : 'Boys'); };
+
+  // one  - [ n ] +  stepper for boys or girls, for one meal
+  function stepper(mealName, title, key) {
+    const box = el('div', 'staff-who');
+    const lab = el('span', 'staff-who-l', title); lab.id = 'sw-' + key + '-' + order.indexOf(mealName);
+    const ctl = el('div', 'qs-step'); ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-labelledby', lab.id);
+    const minus = el('button', '', '\u2212'); minus.type = 'button'; minus.setAttribute('aria-label', 'One fewer ' + key + ' for ' + mealName);
+    const plus = el('button', '', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'One more ' + key + ' for ' + mealName);
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = '0'; inp.max = '99'; inp.inputMode = 'numeric'; inp.value = String(clampStaff(rec(mealName)[key]));
+    inp.setAttribute('aria-labelledby', lab.id);
+    const set = function (v) { rec(mealName)[key] = clampStaff(v); inp.value = String(rec(mealName)[key]); staffTotal(); };
+    minus.addEventListener('click', function () { set(+inp.value - 1); });
+    plus.addEventListener('click', function () { set(+inp.value + 1); });
+    inp.addEventListener('change', function () { set(inp.value); });
+    ctl.appendChild(minus); ctl.appendChild(inp); ctl.appendChild(plus);
+    box.appendChild(lab); box.appendChild(ctl);
+    return box;
+  }
+  function renderStaff() {
+    staffRows.innerHTML = '';
+    sel.filter(needsStaff).forEach(function (n) {
+      const row = el('div', 'staff-row');
+      row.appendChild(el('span', 'staff-meal', n));
+      const pair = el('div', 'staff-pair');
+      pair.appendChild(stepper(n, 'Boys', 'boys'));
+      pair.appendChild(stepper(n, 'Girls', 'girls'));
+      row.appendChild(pair); staffRows.appendChild(row);
+    });
+    staffTotal();
+  }
+
+    // serving style: every meal has its own (e.g. Buffet for lunch, Banana-leaf sit-down for dinner)
+  const STYLE_OPTS = {
+    style:  [['Buffet', 'buffet', 'Guests serve themselves'], ['Table service', 'cloche', 'Served at the table'], ['Banana-leaf sit-down', 'leaf', 'Traditional leaf meal']],
+    dstyle: [['Tray service', 'tray', 'Our boys carry glasses on trays'], ['Drinks counter', 'drinkbar', 'Guests pick up a glass at a counter'], ['Dispenser station', 'dispenser', 'Chilled dispensers, self-serve']]
+  };
+  const styleKind = function (n) { return window.mealStyleKind ? window.mealStyleKind(n) : 'style'; };
+  const servingOf = function (n) { const k = styleKind(n); return k ? (rec(n).serve || STYLE_OPTS[k][0][0]) : ''; };
+  function renderStyles() {
+    [['style', 'style-rows'], ['dstyle', 'dstyle-rows']].forEach(function (pair) {
+      const box = $(pair[1]); if (!box) return;
+      box.innerHTML = '';
+      sel.filter(function (n) { return styleKind(n) === pair[0]; }).forEach(function (n) {
+        const row = el('div', 'style-row');
+        if (sel.length > 1) row.appendChild(el('b', 'style-meal', n));
+        const grp = el('div', 'qs-grid'); grp.setAttribute('role', 'radiogroup'); grp.setAttribute('aria-label', n);
+        STYLE_OPTS[pair[0]].forEach(function (o) {
+          const lab = el('label', 'qs-opt');
+          const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'q-' + pair[0] + '-' + order.indexOf(n); inp.value = o[0];
+          inp.checked = servingOf(n) === o[0];
+          inp.addEventListener('change', function () { rec(n).serve = o[0]; });
+          const card = el('span', 'qs-card');
+          const ico = el('span', 'ico'); ico.dataset.ico = o[1];
+          card.appendChild(ico); card.appendChild(el('b', '', o[0])); card.appendChild(el('small', '', o[2]));
+          lab.appendChild(inp); lab.appendChild(card); grp.appendChild(lab);
+        });
+        row.appendChild(grp); box.appendChild(row);
+      });
+    });
+    if (window.paintIcons) window.paintIcons();
+  }
 
   // pickup or delivery: a short note under the choice. EDIT THE PICKUP ADDRESS HERE.
   const PICKUP_ADDRESS = '5-1-45, Saheb Nagar, Vanasthalipuram, Hyderabad – 500070';
@@ -99,13 +312,15 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
     function readForm() {
     // steps that are hidden for the chosen meal(s) are not sent (meal-steps.js decides)
     const on = window.stepsOn ? window.stepsOn() : { staff: 1, spice: 1, style: 1, extras: 1 };
-    const style = [on.style ? pickedValue('q-style') : '', on.dstyle ? pickedValue('q-dstyle') : ''].filter(Boolean).join(' · ');
+       const picks = sel.filter(function (n) { return servingOf(n); }).map(function (n) { return [n, servingOf(n)]; });   // serving style of each meal
+    const style = !picks.length ? '' : picks.every(function (x) { return x[1] === picks[0][1]; }) ? picks[0][1]
+      : picks.map(function (x) { return x[0] + ': ' + x[1]; }).join(' · ');
     return {
       name: $('q-name').value.trim(), phone: $('q-phone').value.trim(), email: $('q-email').value.trim(),
       address: $('q-address').value.trim(), eventType: $('q-type').value, date: $('q-date').value,
-      meal: $('q-meal').value, time: $('q-time').value, guests: $('q-guests').value,
+      meal: sel[0] || $('q-meal').value, time: sel[0] ? rec(sel[0]).time : '', guests: $('q-guests').value,
       spice: on.spice ? pickedValue('q-spice') : '', sweet: on.sweet ? pickedValue('q-sweet') : '',
-      staff: on.staff ? $('q-staff').value : '', fulfil: pickedValue('q-fulfil'), notes: $('q-notes').value.trim(),
+      staff: on.staff ? $('q-staff').value : '', staffType: on.staff ? staffTypeNow() : '', fulfil: pickedValue('q-fulfil'), notes: $('q-notes').value.trim(),
       style: style, extras: on.extras ? checkedValues('q-extra') : [], live: on.extras ? checkedValues('q-live') : [],
       lang: window.LANG || 'en'
     };
@@ -164,67 +379,51 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
     });
   }
 
-    // ---- several meals in one quotation ----
-  const savedMeals = [];
-    window.savedMealNames = function () { return savedMeals.map(function (m) { return m.meal; }); };   // read by meal-steps.js
-  function currentMeal() {
-    const picked = window.getPicked().slice();
-           return { meal: $('q-meal').value, label: mealLabel($('q-meal').value), menu: window.menuModeOf ? window.menuModeOf($('q-meal').value) : '',
-        time: $('q-time').value, guests: $('q-guests').value, picked: picked, lines: dishLines(picked) };
-  }
-   function title(m) { return (m.label || m.meal) + (m.time ? ' · ' + m.time : '') + (m.guests ? ' · ' + m.guests + ' guests' : ''); }
-  function renderSaved() {
-    const box = $('saved-meals');
-    box.innerHTML = '';
-    savedMeals.forEach(function (m, i) {
-      const row = el('div', 'saved-meal');
-      row.appendChild(el('b', '', title(m) + ' (' + m.picked.length + ' dishes)'));
-      const rm = el('button', '', 'Remove'); rm.type = 'button';
-      rm.addEventListener('click', function () { savedMeals.splice(i, 1); renderSaved(); });
-      row.appendChild(rm);
-      box.appendChild(row);
+      // ---- every chosen meal, with its dishes ----
+  function title(m) { return (m.label || m.meal) + (m.time ? ' · ' + m.time : '') + (m.guests ? ' · ' + m.guests + ' guests' : ''); }
+  function collectMeals() {
+      const hasMealStaff = function (meals) { return meals.some(function (m) { return m.staff !== '' && m.staff !== undefined; }); };
+    if (active) { const r = rec(active); r.picked = window.getPicked().slice(); }
+    return sel.map(function (n) {
+           const r = rec(n);
+      const hasStaff = needsStaff(n) && (window.stepsOn ? !!window.stepsOn().staff : true);
+      return { meal: n, label: mealLabel(n), menu: window.menuModeOf ? window.menuModeOf(n) : '', time: r.time,
+        guests: r.guests || '', staff: hasStaff ? clampStaff(r.staff) : '', boys: hasStaff ? clampStaff(r.boys) : '', girls: hasStaff ? clampStaff(r.girls) : '', serving: servingOf(n), picked: r.picked, lines: dishLines(r.picked), plate: r.plate };
     });
-    box.hidden = !savedMeals.length;
-        document.dispatchEvent(new Event('mealschange'));   // meal-steps.js re-checks which steps to show
   }
-   $('save-meal-btn').addEventListener('click', function () {
-    const msg = $('quote-msg');
-    if (!window.getPicked().length) { msg.textContent = 'Pick at least one dish before saving this meal.'; return; }
-    const m = currentMeal();
-    plateImage().then(function (png) {            // picture first, then the dishes are cleared
-      m.plate = png;
-      savedMeals.push(m);
-      renderSaved();
-      window.clearPicked();
-      msg.textContent = m.meal + ' saved. Now choose the next meal above and pick its dishes.';
-      ($('mf') || $('q-meal')).scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
 
-   $('quote-btn').addEventListener('click', function () {
+  $('quote-btn').addEventListener('click', function () {
     const msg = $('quote-msg'), d = readForm();
-    const meals = savedMeals.slice();
-        const current = window.getPicked().length ? currentMeal() : null;
-    if (current) meals.push(current);   // the meal on screen counts tooif (window.getPicked().length) meals.push(currentMeal());   // the meal on screen counts too
     msg.textContent = '';
     if (!d.name) { msg.textContent = 'Please enter your name.'; $('q-name').focus(); return; }
     if (d.phone.replace(/\D/g, '').length < 10) { msg.textContent = 'Please enter a valid phone number.'; $('q-phone').focus(); return; }
-    if (!meals.length) { msg.textContent = 'Please pick at least one dish from the Items panel.'; return; }
+    if (!sel.length) { msg.textContent = 'Please choose at least one meal.'; ($('mf') || $('q-meal')).scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    const meals = collectMeals();
+    const stop = function (name, text) {
+      activate(name); msg.textContent = text;
+      const b = document.querySelector('.step-head'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    for (let i = 0; i < meals.length; i++) {
+      const n = meals[i].meal;
+      if (window.menuModeNeeded && window.menuModeNeeded(n)) return stop(n, 'Please choose the Standard Menu or the All Events Menu for your ' + n.toLowerCase() + '.');
+    }
+    for (let i = 0; i < meals.length; i++) {
+      if (!meals[i].picked.length) return stop(meals[i].meal, 'Please pick at least one dish for ' + meals[i].meal + '.');
+    }
 
     const btn = $('quote-btn');
     btn.disabled = true;
     msg.textContent = 'Sending your quotation…';
 
-        (current ? plateImage() : Promise.resolve('')).then(function (png) {
-    if (current) current.plate = png;
-    // what we send: the form + every meal with its dishes grouped by category (the PDF and the email use this)
+    plateImage().then(function (png) {
+    const cur = meals.filter(function (m) { return m.meal === active; })[0];
+    if (cur) cur.plate = png;
     const payload = Object.assign({}, d, { meals: meals.map(function (m) {
-           return { meal: m.meal, label: m.label, menu: m.menu, time: m.time, guests: m.guests, plate: m.plate || '',
+           return { meal: m.meal, label: m.label, menu: m.menu, time: m.time, guests: m.guests, staff: m.staff, boys: m.boys, girls: m.girls, serving: m.serving, plate: m.plate || '',
         dishes: m.picked.map(function (p) { return { en: p.en, zone: p.zone, cat: p.cat || window.ZONE_LABELS[p.zone] }; }) };
     }) });
 
-    // the quotation goes to our server, which saves it, emails the PDF and passes it on to the management site
-    if (!IS_IOS) downloadPdf(payload);   // start the PDF at once (iPhone must wait, its download replaces the page)
+    if (!IS_IOS) downloadPdf(payload);
     fetch('/api/quote', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
@@ -233,15 +432,16 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
       .then(function (j) {
         if (!j || !j.ok) throw new Error('not saved');
         msg.textContent = '';
-       lastPayload = payload;
-showSent(d, meals);
-if (IS_IOS) downloadPdf(payload);
+        lastPayload = payload;
+        showSent(d, meals);
+        if (IS_IOS) downloadPdf(payload);
       })
-      .catch(function () {
+          .catch(function (err) {
+        console.error('Quotation not sent:', err);
         msg.textContent = 'Sorry, we could not send your quotation. Please try again, or call us on 77940 93779.';
       })
       .then(function () { btn.disabled = false; });
-      }); // end of the plate picture step before the handler's final });
+    });
   });
 
     // PDF download = a normal form post, so it works on desktop, Android, iPhone and iPad alike
@@ -275,67 +475,14 @@ function downloadPdf(payload) {
      function showSent(d, meals) {
     const box = $('quote-result');
     box.innerHTML = '';
-    box.appendChild(el('h3', '', 'Your quotation request'));
-    const grid = function (rows) {
-      const g = el('div', 'qr-grid');
-      rows.forEach(function (r) {
-        const c = el('div'); c.appendChild(el('small', '', r[0])); c.appendChild(el('b', '', r[1])); g.appendChild(c);
-      });
-      return g;
-    };
-    box.appendChild(grid([['Name', d.name], ['Phone', d.phone], ['Event', d.eventType], ['Date', d.date]]));
-    meals.forEach(function (m) {                               // the menu
-      box.appendChild(el('h4', '', title(m)));
-      m.lines.forEach(function (l) {
-        const row = el('div', 'picked-zone'); row.appendChild(el('b', '', l[0]));
-        row.appendChild(el('span', '', l[1])); box.appendChild(row);
-      });
-    });
-
-        const priced = meals.filter(function (m) { return m.menu === 'standard' || m.menu === 'all'; });
-    if (priced.length) {
-      box.appendChild(el('h4', '', 'Price'));
-      let sum = 0, anyAll = false;
-      priced.forEach(function (m) {
-        const row = el('div', 'picked-zone'); row.appendChild(el('b', '', m.meal));
-        const g = parseInt(m.guests, 10) > 0 ? parseInt(m.guests, 10) : 0;
-        if (m.menu === 'standard') {
-          const rate = window.STANDARD_PRICE_RS || 290;
-          row.appendChild(el('span', '', g ? 'Standard Menu: Rs. ' + rate + ' x ' + g + ' guests = Rs. ' + (rate * g).toLocaleString('en-IN')
-            : 'Standard Menu: Rs. ' + rate + ' per plate'));
-          sum += rate * g;
-        } else { anyAll = true; row.appendChild(el('span', '', 'All Events Menu: price to be finalised with Mrs. Vuppala Jagadeeswari')); }
-        box.appendChild(row);
-      });
-      if (priced.some(function (m) { return m.menu === 'standard'; })) box.appendChild(el('p', 'qr-note', 'Note: the Standard Menu rate may vary in some seasons or due to inflation.'));
-      if (sum > 0) { const t = el('div', 'picked-zone'); t.appendChild(el('b', '', anyAll ? 'Total (Standard Menu only)' : 'Total'));
-        t.appendChild(el('span', '', 'Rs. ' + sum.toLocaleString('en-IN'))); box.appendChild(t); }
-    }
-
-
-            const svcRows = [];                                          // only the steps that were asked for this meal
-    if (d.staff !== '') svcRows.push(['Service boys', staffText(d.staff)]);
-    if (d.spice) svcRows.push(['Spice level', d.spice]);
-    if (d.sweet) svcRows.push(['Sweetness level', d.sweet]);
-    svcRows.push(['Pickup / delivery', d.fulfil]);
-    if (d.style) svcRows.push(['Serving style', d.style]);
-    if (d.extras.length) svcRows.push(['Extras', extrasText(d)]);
-    const more = grid(svcRows);   // after the menu
-    more.style.marginTop = '18px';
-    box.appendChild(more);
-    if (d.staff !== '') box.appendChild(el('p', 'qr-note', 'Note: Service boys are charged extra. The amount will be confirmed in your final quotation.'));;
-    if (d.notes) { const nr = el('div', 'picked-zone'); nr.appendChild(el('b', '', 'Special requests')); nr.appendChild(el('span', '', d.notes)); box.appendChild(nr); }
     const thanks = el('div', 'qr-thanks');
     thanks.appendChild(el('h4', '', 'Your quotation has been sent ✓'));
-        thanks.appendChild(el('p', '', meals.some(function (m) { return m.menu === 'all'; })
-      ? 'Mrs. Vuppala Jagadeeswari will review your selection and call you to discuss and finalise the price.'
-      : 'Mrs. Vuppala Jagadeeswari will call you for further details and any changes.'));
+    thanks.appendChild(el('p', '', 'Mrs. Vuppala Jagadeeswari will review all your meal types and call you with the final quotation and price.'));
     thanks.appendChild(el('p', '', 'Thank you for choosing Abhinav Caterers.'));
     box.appendChild(thanks);
-
-const dl = el('button', 'outline', 'Download PDF'); dl.type = 'button';
-dl.addEventListener('click', function () { if (lastPayload) downloadPdf(lastPayload); });
-box.appendChild(dl);
+    const dl = el('button', 'outline', 'Download PDF'); dl.type = 'button';
+    dl.addEventListener('click', function () { if (lastPayload) downloadPdf(lastPayload); });
+    box.appendChild(dl);
     box.hidden = false;
     box.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
