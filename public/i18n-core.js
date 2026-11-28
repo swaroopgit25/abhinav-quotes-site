@@ -14,10 +14,12 @@
     ['Tell us about your event, pick your dishes, then choose the service.', 'మీ వేడుక వివరాలు చెప్పండి, వంటకాలను ఎంచుకోండి, ఆ తర్వాత సేవను ఎంచుకోండి.', 'हमें अपने कार्यक्रम के बारे में बताएं, व्यंजन चुनें, फिर सेवा चुनें।'],
     ['Start here', 'ఇక్కడ ప్రారంభించండి', 'यहाँ से शुरू करें'],
     ['What meal is it for?', 'ఇది ఏ భోజనం కోసం?', 'यह किस भोजन के लिए है?'],
-    ['Choose the meal first. We then show the dishes that suit it.', 'ముందుగా భోజనాన్ని ఎంచుకోండి. దానికి సరిపోయే వంటకాలను మేము చూపిస్తాము.', 'पहले भोजन चुनें। फिर हम उसके अनुकूल व्यंजन दिखाएंगे।'],
-    ['Having more than one meal in a day? Choose the first meal now and pick its dishes. Then press “Save this meal & add another” at the bottom, and add your next meal.',
-      'ఒక రోజులో ఒకటి కంటే ఎక్కువ భోజనాలు ఉన్నాయా? ముందుగా మొదటి భోజనాన్ని ఎంచుకుని దాని వంటకాలను ఎంచుకోండి. తర్వాత కింద ఉన్న “ఈ భోజనాన్ని సేవ్ చేసి మరొకటి జోడించండి” నొక్కి, తదుపరి భోజనాన్ని జోడించండి.',
-      'एक दिन में एक से ज़्यादा भोजन हैं? पहले पहला भोजन चुनें और उसके व्यंजन चुनें। फिर नीचे “इस भोजन को सेव करें और दूसरा जोड़ें” दबाएं और अगला भोजन जोड़ें।'],
+    ['Choose one or more meals. We then show the dishes that suit each one.', 'ఒకటి లేదా ఎక్కువ భోజనాలను ఎంచుకోండి. ప్రతి దానికి సరిపోయే వంటకాలను మేము చూపిస్తాము.', 'एक या अधिक भोजन चुनें। फिर हम हर एक के अनुकूल व्यंजन दिखाएंगे।'],
+    ['Need more than one meal in a day? Tap every meal you need, for example Welcome Drinks, Breakfast and Lunch. You will pick the dishes for each meal in the “Pick your dishes” step.',
+      'ఒక రోజులో ఒకటి కంటే ఎక్కువ భోజనాలు కావాలా? మీకు కావలసిన ప్రతి భోజనాన్ని నొక్కండి, ఉదాహరణకు వెల్కమ్ డ్రింక్స్, అల్పాహారం మరియు మధ్యాహ్న భోజనం. ప్రతి భోజనం వంటకాలను “మీ వంటకాలను ఎంచుకోండి” దశలో ఎంచుకుంటారు.',
+      'एक दिन में एक से ज़्यादा भोजन चाहिए? जितने भोजन चाहिए सब पर टैप करें, जैसे वेलकम ड्रिंक्स, नाश्ता और दोपहर का भोजन। हर भोजन के व्यंजन आप “अपने व्यंजन चुनें” चरण में चुनेंगे।'],
+    ['Meals', 'భోజనాలు', 'भोजन'],
+    ['Keep at least one meal selected.', 'కనీసం ఒక భోజనం ఎంచుకుని ఉంచండి.', 'कम से कम एक भोजन चुना हुआ रखें।'],
     ['Pick a meal above, and your event form opens here.', 'పైన భోజనాన్ని ఎంచుకోండి, మీ వేడుక ఫారమ్ ఇక్కడ తెరుచుకుంటుంది.', 'ऊपर भोजन चुनें, आपका कार्यक्रम फ़ॉर्म यहाँ खुलेगा।'],
     ['Now choose the Standard Menu or the All Events Menu, and your event form opens here.', 'ఇప్పుడు స్టాండర్డ్ మెనూ లేదా ఆల్ ఈవెంట్స్ మెనూ ఎంచుకోండి, మీ వేడుక ఫారమ్ ఇక్కడ తెరుచుకుంటుంది.', 'अब स्टैंडर्ड मेन्यू या ऑल इवेंट्स मेन्यू चुनें, आपका कार्यक्रम फ़ॉर्म यहाँ खुलेगा।'],
 
@@ -50,10 +52,10 @@
     ['All Events Menu', 'ఆల్ ఈవెంట్స్ మెనూ', 'ऑल इवेंट्स मेन्यू'],
     ['One dish from each section', 'ప్రతి విభాగం నుండి ఒక వంటకం', 'हर सेक्शन से एक व्यंजन'],
     ['Choose from the full menu', 'పూర్తి మెనూ నుండి ఎంచుకోండి', 'पूरे मेन्यू से चुनें'],
-    ['Note: the plate rate may vary in some seasons or due to inflation.', 'గమనిక: సీజన్‌ను బట్టి లేదా ద్రవ్యోల్బణం వల్ల ప్లేట్ ధర మారవచ్చు.', 'ध्यान दें: मौसम या महंगाई के कारण प्लेट की दर बदल सकती है।'],
-    ['Enter the number of guests in the event details to see your total.', 'మీ మొత్తం చూడటానికి వేడుక వివరాలలో అతిథుల సంఖ్యను నమోదు చేయండి.', 'अपना कुल देखने के लिए कार्यक्रम विवरण में मेहमानों की संख्या डालें।'],
     ['Want more choices? Switch to the All Events Menu', 'ఇంకా ఎక్కువ ఎంపికలు కావాలా? ఆల్ ఈవెంట్స్ మెనూకి మారండి', 'और विकल्प चाहिए? ऑल इवेंट्स मेन्यू पर जाएं'],
     ['Switch to the All Events Menu', 'ఆల్ ఈవెంట్స్ మెనూకి మారండి', 'ऑल इवेंट्स मेन्यू पर जाएं'],
+    ['Switch to the Standard Menu', 'స్టాండర్డ్ మెనూకి మారండి', 'स्टैंडर्ड मेन्यू पर जाएं'],
+    ['Standard Menu. Pick one dish from each section. Tap a picked dish to change it.', 'స్టాండర్డ్ మెనూ. ప్రతి విభాగం నుండి ఒక వంటకం ఎంచుకోండి. మార్చడానికి ఎంచుకున్న వంటకాన్ని నొక్కండి.', 'स्टैंडर्ड मेन्यू। हर सेक्शन से एक व्यंजन चुनें। बदलने के लिए चुने हुए व्यंजन को टैप करें।'],
     ['Choose whatever you prefer from the full menu. Your quotation goes to Mrs. Vuppala Jagadeeswari, and you can discuss and finalise the price with her.',
       'పూర్తి మెనూ నుండి మీకు నచ్చినవి ఎంచుకోండి. మీ కొటేషన్ ' + NAME_TE + ' గారికి వెళ్తుంది, ఆమెతో మాట్లాడి ధరను నిర్ణయించుకోవచ్చు.',
       'पूरे मेन्यू से अपनी पसंद का चुनें। आपका कोटेशन ' + NAME_HI + ' जी को जाएगा, और आप उनसे बात करके कीमत तय कर सकते हैं।'],
@@ -62,7 +64,6 @@
       'पूरे मेन्यू से अपनी पसंद का चुनें। जब आप कोटेशन भेजेंगे तो वह ' + NAME_HI + ' जी को जाएगा, और आप उनसे बात करके कीमत तय कर सकते हैं।'],
     ['You can choose:', 'మీరు ఎంచుకోవచ్చు:', 'आप चुन सकते हैं:'],
     ['Menu changed, so your dishes were cleared. Pick again below.', 'మెనూ మారింది, కాబట్టి మీ వంటకాలు తొలగించబడ్డాయి. కింద మళ్లీ ఎంచుకోండి.', 'मेन्यू बदल गया, इसलिए आपके व्यंजन हट गए। नीचे फिर से चुनें।'],
-    ['Please enter the number of guests, so your Standard Menu total can be worked out.', 'దయచేసి అతిథుల సంఖ్యను నమోదు చేయండి, అప్పుడు మీ స్టాండర్డ్ మెనూ మొత్తం లెక్కించవచ్చు.', 'कृपया मेहमानों की संख्या डालें, ताकि आपका स्टैंडर्ड मेन्यू कुल निकाला जा सके।'],
     ['You can choose up to two rice.', 'మీరు గరిష్టంగా రెండు అన్నం రకాలు ఎంచుకోవచ్చు.', 'आप अधिकतम दो चावल चुन सकते हैं।'],
     ['Two biryani rice means no plain rice. Remove one biryani rice first.', 'రెండు బిర్యానీ రైస్ అంటే సాదా అన్నం ఉండదు. ముందుగా ఒక బిర్యానీ రైస్ తీసివేయండి.', 'दो बिरयानी राइस का मतलब सादा चावल नहीं। पहले एक बिरयानी राइस हटाएं।'],
     ['Two rice cannot go with biryani rice. Remove your biryani rice first, or keep one rice.', 'రెండు అన్నం రకాలు బిర్యానీ రైస్‌తో కలవవు. ముందుగా బిర్యానీ రైస్ తీసివేయండి, లేదా ఒక అన్నం మాత్రమే ఉంచండి.', 'दो चावल बिरयानी राइस के साथ नहीं हो सकते। पहले बिरयानी राइस हटाएं, या एक ही चावल रखें।'],
@@ -103,6 +104,7 @@
     /* ---- step 2 ---- */
     ['Pick your dishes', 'మీ వంటకాలను ఎంచుకోండి', 'अपने व्यंजन चुनें'],
     ['Choose dishes from the list. They land on the plate as you tap.', 'జాబితా నుండి వంటకాలను ఎంచుకోండి. మీరు నొక్కగానే అవి ప్లేటులో చేరతాయి.', 'सूची से व्यंजन चुनें। टैप करते ही वे प्लेट पर आ जाते हैं।'],
+    ['Choose dishes from the list. They land on the plate as you tap. With more than one meal, pick the dishes for each meal in its own tab.', 'జాబితా నుండి వంటకాలను ఎంచుకోండి. మీరు నొక్కగానే అవి ప్లేటులో చేరతాయి. ఒకటి కంటే ఎక్కువ భోజనాలు ఉంటే, ప్రతి భోజనానికి దాని సొంత ట్యాబ్‌లో వంటకాలను ఎంచుకోండి.', 'सूची से व्यंजन चुनें। टैप करते ही वे प्लेट पर आ जाते हैं। एक से ज़्यादा भोजन हों तो हर भोजन के व्यंजन उसके अपने टैब में चुनें।'],
     ['Items', 'వంటకాలు', 'व्यंजन'],
     ['All', 'అన్నీ', 'सभी'],
     ['Your plate', 'మీ ప్లేటు', 'आपकी प्लेट'],
@@ -162,6 +164,31 @@
     ['Note:', 'గమనిక:', 'नोट:'],
     ['Note: Service boys are charged extra. The amount will be confirmed in your final quotation.', 'గమనిక: సర్వీస్ బాయ్స్ కు అదనపు ఛార్జీలు వర్తిస్తాయి. ఆ మొత్తాన్ని మీ తుది కొటేషన్ లో తెలియజేస్తాము.', 'नोट: सर्विस बॉय के लिए अलग से शुल्क लगेगा। राशि आपके अंतिम कोटेशन में बताई जाएगी।'],
     ['Please suggest', 'దయచేసి సూచించండి', 'कृपया सुझाएं'],
+    ['Service girls are charged extra. The amount will be confirmed in your final quotation.', 'సర్వీస్ గర్ల్స్ కు అదనపు ఛార్జీలు వర్తిస్తాయి. ఆ మొత్తాన్ని మీ తుది కొటేషన్ లో తెలియజేస్తాము.', 'सर्विस गर्ल्स के लिए अतिरिक्त शुल्क लगेगा। राशि आपके अंतिम कोटेशन में बताई जाएगी।'],
+['Thank you for choosing Abhinav Caterers.', 'అభినవ్ క్యాటరర్స్ ను ఎంచుకున్నందుకు ధన్యవాదాలు.', 'अभिनव कैटरर्स को चुनने के लिए धन्यवाद।'],
+    ['Service girls', 'సర్వీస్ గర్ల్స్', 'सर्विस गर्ल्स'],
+['Note: Service girls are charged extra. The amount will be confirmed in your final quotation.', 'గమనిక: సర్వీస్ గర్ల్స్ కు అదనపు ఛార్జీలు వర్తిస్తాయి. ఆ మొత్తాన్ని మీ తుది కొటేషన్ లో తెలియజేస్తాము.', 'नोट: सर्विस गर्ल्स के लिए अतिरिक्त शुल्क लगेगा। राशि आपके अंतिम कोटेशन में बताई जाएगी।'],
+['Service staff', 'సర్వీస్ సిబ్బంది', 'सर्विस स्टाफ'],
+['Who should serve your guests?', 'మీ అతిథులకు ఎవరు వడ్డించాలి?', 'आपके मेहमानों को कौन परोसे?'],
+['Boys', 'అబ్బాయిలు', 'लड़के'],
+['Girls', 'అమ్మాయిలు', 'लड़कियाँ'],
+['Our trained service boys', 'మా శిక్షణ పొందిన సర్వీస్ బాయ్స్', 'हमारे प्रशिक्षित सर्विस बॉय'],
+['Our trained service girls', 'మా శిక్షణ పొందిన సర్వీస్ గర్ల్స్', 'हमारी प्रशिक्षित सर्विस गर्ल्स'],
+['How many service staff?', 'ఎంత మంది సర్వీస్ సిబ్బంది కావాలి?', 'कितने सर्विस स्टाफ चाहिए?'],
+['One fewer service staff', 'ఒకరిని తగ్గించండి', 'एक कम करें'],
+['One more service staff', 'ఒకరిని పెంచండి', 'एक बढ़ाएं'],
+['Service boys and girls are charged extra. The amount will be confirmed in your final quotation.', 'సర్వీస్ బాయ్స్, గర్ల్స్ కు అదనపు ఛార్జీలు వర్తిస్తాయి. ఆ మొత్తాన్ని మీ తుది కొటేషన్ లో తెలియజేస్తాము.', 'सर्विस बॉय और गर्ल्स के लिए अतिरिक्त शुल्क लगेगा। राशि आपके अंतिम कोटेशन में बताई जाएगी।'],
+    ['Our set menu. One dish from each section. Quick and simple to choose.', 'మా సెట్ మెనూ. ప్రతి విభాగం నుండి ఒక వంటకం. ఎంచుకోవడం సులభం.', 'हमारा सेट मेन्यू। हर सेक्शन से एक व्यंजन। चुनना आसान।'],
+    ['Our full menu for weddings and big celebrations. Pick any dishes you like. We call you to confirm the price.', 'పెళ్లిళ్లు, పెద్ద వేడుకల కోసం మా పూర్తి మెనూ. మీకు నచ్చిన వంటకాలు ఎంచుకోండి. ధరను నిర్ధారించడానికి మేము మీకు కాల్ చేస్తాము.', 'शादियों और बड़े समारोहों के लिए हमारा पूरा मेन्यू। अपनी पसंद के कोई भी व्यंजन चुनें। कीमत तय करने के लिए हम आपको कॉल करेंगे।'],
+    ['Time and guests for each meal', 'ప్రతి భోజనానికి సమయం, అతిథులు', 'हर भोजन का समय और मेहमान'],
+    ['Same number of guests for every meal', 'అన్ని భోజనాలకు అతిథుల సంఖ్య ఒకటే', 'सभी भोजन के लिए मेहमानों की संख्या समान'],
+    ['Your details', 'మీ వివరాలు', 'आपकी जानकारी'],
+    ['About the event', 'వేడుక గురించి', 'कार्यक्रम के बारे में'],
+    ['Choose boys, girls or both for every meal. Use the − and + buttons.', 'ప్రతి భోజనానికి అబ్బాయిలు, అమ్మాయిలు లేదా ఇద్దరినీ ఎంచుకోండి. − మరియు + బటన్లు వాడండి.', 'हर भोजन के लिए लड़के, लड़कियाँ या दोनों चुनें। − और + बटन दबाएं।'],
+    ['Note: Service boys and girls are charged extra. The amount will be confirmed in your final quotation.', 'గమనిక: సర్వీస్ బాయ్స్, గర్ల్స్ కు అదనపు ఛార్జీలు వర్తిస్తాయి. ఆ మొత్తాన్ని మీ తుది కొటేషన్ లో తెలియజేస్తాము.', 'नोट: सर्विस बॉय और गर्ल्स के लिए अतिरिक्त शुल्क लगेगा। राशि आपके अंतिम कोटेशन में बताई जाएगी।'],
+        ['Thank you for your request ✓', 'మీ అభ్యర్థనకు ధన్యవాదాలు ✓', 'आपके अनुरोध के लिए धन्यवाद ✓'],
+    ['Mrs. Vuppala Jagadeeswari will review all your meal types and call you with the final quotation and price.', NAME_TE + ' గారు మీ అన్ని భోజన రకాలను పరిశీలించి, తుది కొటేషన్ మరియు ధరతో మీకు కాల్ చేస్తారు.', NAME_HI + ' जी आपके सभी भोजन प्रकारों को देखकर अंतिम कोटेशन और कीमत के साथ आपको कॉल करेंगी।'],
+        ['Water bottles are charged extra. The amount will be confirmed in your final quotation.', 'వాటర్ బాటిళ్లకు అదనపు ఛార్జీలు వర్తిస్తాయి. ఆ మొత్తాన్ని మీ తుది కొటేషన్ లో తెలియజేస్తాము.', 'वाटर बोतलों के लिए अलग से शुल्क लगेगा। राशि आपके अंतिम कोटेशन में बताई जाएगी।'],
     ['Pickup or delivery', 'పికప్ లేదా డెలివరీ', 'पिकअप या डिलीवरी'],
     ['Pickup / delivery', 'పికప్ / డెలివరీ', 'पिकअप / डिलीवरी'],
     ['Delivery by us', 'మా ద్వారా డెలివరీ', 'हमारी ओर से डिलीवरी'],
@@ -225,10 +252,8 @@
     /* ---- step 8 + buttons + messages ---- */
     ['Special requests', 'ప్రత్యేక అభ్యర్థనలు', 'विशेष अनुरोध'],
     ['e.g. serve sweets first, a few guests are diabetic…', 'ఉదా: ముందుగా స్వీట్లు వడ్డించండి, కొందరు అతిథులకు షుగర్ ఉంది…', 'जैसे: पहले मिठाई परोसें, कुछ मेहमानों को डायबिटीज़ है…'],
-    ['Save this meal & add another', 'ఈ భోజనాన్ని సేవ్ చేసి మరొకటి జోడించండి', 'इस भोजन को सेव करें और दूसरा जोड़ें'],
     ['Get my quotation', 'నా కొటేషన్ పొందండి', 'मेरा कोटेशन पाएं'],
     ['Remove', 'తీసివేయి', 'हटाएं'],
-    ['Pick at least one dish before saving this meal.', 'ఈ భోజనాన్ని సేవ్ చేసే ముందు కనీసం ఒక వంటకం ఎంచుకోండి.', 'इस भोजन को सेव करने से पहले कम से कम एक व्यंजन चुनें।'],
     ['Please enter your name.', 'దయచేసి మీ పేరు నమోదు చేయండి.', 'कृपया अपना नाम डालें।'],
     ['Please enter a valid phone number.', 'దయచేసి సరైన ఫోన్ నంబర్ నమోదు చేయండి.', 'कृपया सही फ़ोन नंबर डालें।'],
     ['Please pick at least one dish from the Items panel.', 'దయచేసి వంటకాల జాబితా నుండి కనీసం ఒక వంటకం ఎంచుకోండి.', 'कृपया व्यंजन सूची से कम से कम एक व्यंजन चुनें।'],
@@ -242,21 +267,15 @@
     ['CUSTOMER', 'కస్టమర్', 'ग्राहक'],
     ['EVENT', 'వేడుక', 'कार्यक्रम'],
     ['SERVICE DETAILS', 'సేవా వివరాలు', 'सेवा विवरण'],
-    ['PRICE', 'ధర', 'कीमत'],
-    ['TOTAL', 'మొత్తం', 'कुल'],
-    ['TOTAL (STANDARD MENU MEALS ONLY)', 'మొత్తం (స్టాండర్డ్ మెనూ భోజనాలు మాత్రమే)', 'कुल (केवल स्टैंडर्ड मेन्यू भोजन)'],
+    ['NOTES', 'గమనికలు', 'नोट्स'],
+    ['contd.', 'కొనసాగింపు', 'जारी'],
+    ['Pure vegetarian | Outdoor catering', 'శుద్ధ శాకాహారం | ఔట్‌డోర్ క్యాటరింగ్', 'शुद्ध शाकाहारी | आउटडोर कैटरिंग'],
+    ['MENU', 'మెనూ', 'मेन्यू'],
     ['Name', 'పేరు', 'नाम'],
     ['Event', 'వేడుక', 'कार्यक्रम'],
     ['Date', 'తేదీ', 'तारीख'],
-    ['Price', 'ధర', 'कीमत'],
-    ['Total', 'మొత్తం', 'कुल'],
-    ['Total (Standard Menu only)', 'మొత్తం (స్టాండర్డ్ మెనూ మాత్రమే)', 'कुल (केवल स्टैंडर्ड मेन्यू)'],
     ['Note', 'గమనిక', 'नोट'],
     ['None', 'ఏవీ లేవు', 'कोई नहीं'],
-    ['Note: the Standard Menu rate may vary in some seasons or due to inflation.', 'గమనిక: సీజన్‌ను బట్టి లేదా ద్రవ్యోల్బణం వల్ల స్టాండర్డ్ మెనూ ధర మారవచ్చు.', 'ध्यान दें: मौसम या महंगाई के कारण स्टैंडर्ड मेन्यू की दर बदल सकती है।'],
-    ['The Standard Menu rate may vary in some seasons or due to inflation.', 'సీజన్‌ను బట్టి లేదా ద్రవ్యోల్బణం వల్ల స్టాండర్డ్ మెనూ ధర మారవచ్చు.', 'मौसम या महंगाई के कारण स्टैंडर्ड मेन्यू की दर बदल सकती है।'],
-    ['Price to be finalised with Mrs. Vuppala Jagadeeswari', 'ధర ' + NAME_TE + ' గారితో నిర్ణయించబడుతుంది', 'कीमत ' + NAME_HI + ' जी के साथ तय की जाएगी'],
-    ['All Events Menu: price to be finalised with Mrs. Vuppala Jagadeeswari', 'ఆల్ ఈవెంట్స్ మెనూ: ధర ' + NAME_TE + ' గారితో నిర్ణయించబడుతుంది', 'ऑल इवेंट्स मेन्यू: कीमत ' + NAME_HI + ' जी के साथ तय की जाएगी'],
     ['For the All Events Menu, Mrs. Vuppala Jagadeeswari will review your selection and contact you to discuss and finalise the price.', 'ఆల్ ఈవెంట్స్ మెనూ కోసం, ' + NAME_TE + ' గారు మీ ఎంపికను పరిశీలించి, ధర నిర్ణయించడానికి మిమ్మల్ని సంప్రదిస్తారు.', 'ऑल इवेंट्स मेन्यू के लिए, ' + NAME_HI + ' जी आपका चुनाव देखकर कीमत तय करने के लिए आपसे संपर्क करेंगी।'],
     ['Mrs. Vuppala Jagadeeswari will review your selection and call you to discuss and finalise the price.', NAME_TE + ' గారు మీ ఎంపికను పరిశీలించి, ధర నిర్ణయించడానికి మీకు కాల్ చేస్తారు.', NAME_HI + ' जी आपका चुनाव देखकर कीमत तय करने के लिए आपको कॉल करेंगी।'],
     ['Mrs. Vuppala Jagadeeswari will call you for further details and any changes.', NAME_TE + ' గారు మరిన్ని వివరాల కోసం మరియు ఏవైనా మార్పుల కోసం మీకు కాల్ చేస్తారు.', NAME_HI + ' जी अधिक जानकारी और किसी भी बदलाव के लिए आपको कॉल करेंगी।'],
@@ -266,9 +285,12 @@
     ['Download PDF', 'PDF డౌన్‌లోడ్ చేయండి', 'PDF डाउनलोड करें']
   ];
 
-  /* pieces replaced inside longer lines (meal titles like "Lunch - Standard Menu (Rs. 290/plate) · 12:30 PM · 70 guests (11 dishes)") */
+  /* pieces replaced inside longer lines (meal titles like "Lunch - Standard Menu · 12:30 PM · 70 guests (11 dishes)") */
   var FRAG = [
     ['Mrs. Vuppala Jagadeeswari', NAME_TE, NAME_HI],
+        ['Number of guests', 'అతిథుల సంఖ్య', 'मेहमानों की संख्या'],
+    ['Event time', 'వేడుక సమయం', 'कार्यक्रम का समय'],
+    ['How many service staff for each meal?', 'ప్రతి భోజనానికి ఎంత మంది సర్వీస్ సిబ్బంది కావాలి?', 'हर भोजन के लिए कितने सर्विस स्टाफ चाहिए?'],
     ['Welcome Drinks', 'వెల్కమ్ డ్రింక్స్', 'वेलकम ड्रिंक्स'],
     ['Snacks / High Tea', 'స్నాక్స్ / హై టీ', 'स्नैक्स / हाई टी'],
     ['All Events Menu', 'ఆల్ ఈవెంట్స్ మెనూ', 'ऑल इवेंट्स मेन्यू'],
@@ -279,7 +301,6 @@
     ['Saree', 'చీరల వేడుక', 'साड़ी समारोह'],
     ['Morning', 'ఉదయం', 'सुबह'],
     ['Night', 'రాత్రి', 'रात'],
-    ['/plate', '/ప్లేటు', '/प्लेट'],
     [' guests', ' అతిథులు', ' मेहमान'],
     [' dishes)', ' వంటకాలు)', ' व्यंजन)']
   ];
@@ -300,7 +321,6 @@
     return (t && t[s]) || '';
   }
   function noun(n, li) { var r = DISH_NOUN[String(n).toLowerCase()]; return r ? r[li - 1] : ''; }
-  function plate(rs, li) { return li === 1 ? rs + ' ఒక్కో ప్లేటుకు' : rs + ' प्रति प्लेट'; }
   function guestsWord(li) { return li === 1 ? 'అతిథులు' : 'मेहमान'; }
   function list(s, lang) {          // "Laddu, Mirchi Bajji" -> every item translated (only if every item is known)
     var li = LI[lang], parts = s.split(', '), ok = true;
@@ -311,18 +331,7 @@
   /* lines with numbers or names inside: [pattern, function(match, li, lang) -> text] */
   var PAT = [
     [/^Step (\d+)$/, function (m, li) { return (li === 1 ? 'దశ ' : 'चरण ') + m[1]; }],
-    [/^(₹\d+) per plate$/, function (m, li) { return plate(m[1], li); }],
-    [/^Standard Menu: (₹\d+) per plate$/, function (m, li) { return (li === 1 ? 'స్టాండర్డ్ మెనూ: ' : 'स्टैंडर्ड मेन्यू: ') + plate(m[1], li); }],
-    [/^Your total: (₹\d+) × (\d+) guests = (₹[\d,]+)$/, function (m, li) {
-      return (li === 1 ? 'మీ మొత్తం: ' : 'आपका कुल: ') + m[1] + ' × ' + m[2] + ' ' + guestsWord(li) + ' = ' + m[3]; }],
-    [/^Prefer a fixed price\? Switch to the Standard Menu \((₹\d+) per plate\)$/, function (m, li) {
-      return li === 1 ? 'స్థిర ధర కావాలా? స్టాండర్డ్ మెనూకి మారండి (' + plate(m[1], li) + ')' : 'तय कीमत चाहिए? स्टैंडर्ड मेन्यू पर जाएं (' + plate(m[1], li) + ')'; }],
-    [/^(₹\d+) per plate\. One dish from each section\. Your quotation PDF will show the total \((₹\d+) × number of guests\)\.$/, function (m, li) {
-      return li === 1 ? plate(m[1], li) + '. ప్రతి విభాగం నుండి ఒక వంటకం. మీ కొటేషన్ PDF లో మొత్తం (' + m[2] + ' × అతిథుల సంఖ్య) చూపబడుతుంది.'
-        : plate(m[1], li) + '। हर सेक्शन से एक व्यंजन। आपके कोटेशन PDF में कुल (' + m[2] + ' × मेहमानों की संख्या) दिखेगा।'; }],
-    [/^Standard Menu (₹\d+) per plate\. Pick one dish from each section\. Tap a picked dish to change it\.$/, function (m, li) {
-      return li === 1 ? 'స్టాండర్డ్ మెనూ ' + plate(m[1], li) + '. ప్రతి విభాగం నుండి ఒక వంటకం ఎంచుకోండి. మార్చడానికి ఎంచుకున్న వంటకాన్ని నొక్కండి.'
-        : 'स्टैंडर्ड मेन्यू ' + plate(m[1], li) + '। हर सेक्शन से एक व्यंजन चुनें। बदलने के लिए चुने हुए व्यंजन को टैप करें।'; }],
+    [/^Page (\d+) of (\d+)$/, function (m, li) { return (li === 1 ? 'పేజీ ' : 'पृष्ठ ') + m[1] + (li === 1 ? ' / ' : ' / ') + m[2]; }],
     [/^Your menu \((\d+)\)$/, function (m, li) { return (li === 1 ? 'మీ మెనూ (' : 'आपका मेन्यू (') + m[1] + ')'; }],
     [/^(\d+) dish(?:es)? on your plate$/, function (m, li) { return li === 1 ? 'మీ ప్లేటులో ' + m[1] + ' వంటకాలు' : 'आपकी प्लेट में ' + m[1] + ' व्यंजन'; }],
     [/^(\d+:\d\d [AP]M) to (\d+:\d\d [AP]M)$/, function (m, li) { return li === 1 ? m[1] + ' నుండి ' + m[2] + ' వరకు' : m[1] + ' से ' + m[2] + ' तक'; }],
@@ -334,18 +343,8 @@
       return li === 1 ? 'దయచేసి మీ ' + (meal ? meal[1] : m[1]) + ' కోసం స్టాండర్డ్ మెనూ లేదా ఆల్ ఈవెంట్స్ మెనూ ఎంచుకోండి.'
         : 'कृपया अपने ' + (meal ? meal[2] : m[1]) + ' के लिए स्टैंडर्ड मेन्यू या ऑल इवेंट्स मेन्यू चुनें।'; }],
     [/^Collect from (.+)\.$/, function (m, li) { return li === 1 ? m[1] + ' నుండి తీసుకోండి.' : m[1] + ' से ले जाएं।'; }],
-    [/^(.+) saved\. Now choose the next meal above and pick its dishes\.$/, function (m, li, lang) {
-      var meal = tr(m[1], lang);
-      return li === 1 ? meal + ' సేవ్ చేయబడింది. ఇప్పుడు పైన తదుపరి భోజనాన్ని ఎంచుకుని దాని వంటకాలను ఎంచుకోండి.'
-        : meal + ' सेव हो गया। अब ऊपर अगला भोजन चुनें और उसके व्यंजन चुनें।'; }],
     [/^(Mild|Medium|Hot|Extra hot)\. (.+)$/, function (m, li, lang) { return tr(m[1], lang) + '. ' + tr(m[2], lang); }],
     [/^Live counter \((.+)\)$/, function (m, li, lang) { return tr('Live counter', lang) + ' (' + (list(m[1], lang) || m[1]) + ')'; }],
-    [/^Standard Menu: Rs\. (\d+) x (\d+) guests = Rs\. ([\d,]+)$/, function (m, li) {
-      return (li === 1 ? 'స్టాండర్డ్ మెనూ: ' : 'स्टैंडर्ड मेन्यू: ') + 'Rs. ' + m[1] + ' × ' + m[2] + ' ' + guestsWord(li) + ' = Rs. ' + m[3]; }],
-    [/^Standard Menu: Rs\. (\d+) per plate$/, function (m, li) { return (li === 1 ? 'స్టాండర్డ్ మెనూ: ' : 'स्टैंडर्ड मेन्यू: ') + plate('Rs. ' + m[1], li); }],
-    [/^Rs\. (\d+) x (\d+) guests = Rs\. ([\d,]+)$/, function (m, li) { return 'Rs. ' + m[1] + ' × ' + m[2] + ' ' + guestsWord(li) + ' = Rs. ' + m[3]; }],
-    [/^Rs\. (\d+) per plate \(total will be confirmed once the number of guests is final\)$/, function (m, li) {
-      return li === 1 ? plate('Rs. ' + m[1], li) + ' (అతిథుల సంఖ్య ఖరారైన తర్వాత మొత్తం నిర్ధారించబడుతుంది)' : plate('Rs. ' + m[1], li) + ' (मेहमानों की संख्या तय होने पर कुल की पुष्टि होगी)'; }],
     [/^(\d+) guests$/, function (m, li) { return m[1] + ' ' + guestsWord(li); }]
   ];
 

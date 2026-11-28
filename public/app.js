@@ -63,7 +63,12 @@ function clearAll() {
   renderPicked();
 }
 window.clearPicked = clearAll;
+
+
+
+
 function renderPicked() {
+  document.dispatchEvent(new Event('pickedchange'));   // the meal tabs (quote-form.js) show the dish count
   pickedBox.innerHTML = '';
   const h = document.createElement('h3');
   h.textContent = 'Your menu (' + picked.length + ')';
@@ -135,11 +140,7 @@ function showGroup(group) {
     en.textContent = d.en;
     chip.appendChild(en);
 
-    if (d.te) {
-      const te = document.createElement('small');
-      te.textContent = d.te;
-      chip.appendChild(te);
-    }
+    
     chip.addEventListener('click', function () { togglePick(d, zone); });
     list.appendChild(chip);
   });
@@ -209,6 +210,24 @@ window.clearPicked = function () {
   list.querySelectorAll('.chip.selected').forEach(function (c) { c.classList.remove('selected'); });
   redrawDishes('*');
   renderPicked();
+};
+// Several meals in one quotation: quote-form.js keeps each meal's dishes and plate, and puts them back with these.
+window.setPicked = function (arr) {
+  picked.length = 0;
+  (arr || []).forEach(function (p) { picked.push(p); });
+  list.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('selected', pickedIndex(c.dataset.key) >= 0); });
+  redrawDishes('*');
+  renderPicked();
+};
+window.getPlateStyle = function () { return { vessel: state.vessel && state.vessel.id, glass: window.glassStyle }; };
+window.setPlateStyle = function (s) {
+  if (!s) return;
+  if (state.drink) {
+    if (s.glass && s.glass !== window.glassStyle && window.GLASSES.some(function (g) { return g.id === s.glass; })) showGlass({ id: s.glass });
+    return;
+  }
+  const v = availableVessels().find(function (x) { return x.id === s.vessel; });
+  if (v && v !== state.vessel) showVessel(v);
 };
 window.GROUPS.forEach(function (g) {
   const b = document.createElement('button');

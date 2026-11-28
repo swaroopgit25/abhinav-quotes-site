@@ -3,7 +3,7 @@
    - Saree: only pickup or delivery
    - Snacks / High Tea: no serving style
    - Breakfast: live counters are only Dosa and Puri Counter
-   If the quotation holds several meals, a step stays when ANY of those meals needs it.
+   If the customer ticks several meals, a step stays when ANY of those meals needs it.
    quote-form.js asks window.stepsOn() so hidden steps are not sent in the quotation. */
 (function () {
   'use strict';
@@ -21,9 +21,9 @@
   var BLOCK = { staff: 'blk-staff', spice: 'blk-spice', sweet: 'blk-sweet', style: 'blk-style', dstyle: 'blk-dstyle', extras: 'blk-extras' };
   var BREAKFAST_LIVE = ['Dosa', 'Puri Counter'];   // the only live counters offered for Breakfast
 
-  function mealsInQuote() {
-    var saved = window.savedMealNames ? window.savedMealNames() : [];
-    return saved.concat(meal.value);
+  function mealsInQuote() {   // every meal the customer ticked in step 1
+    var list = window.mealSel ? window.mealSel.list() : [];
+    return list.length ? list : [meal.value];
   }
   function stepsOn() {
     var on = {};
@@ -34,6 +34,8 @@
     return on;
   }
   window.stepsOn = stepsOn;
+    window.mealStyleKind = function (name) { var r = RULES[name] || NORMAL; return r.style ? 'style' : (r.dstyle ? 'dstyle' : ''); };   // which serving-style question a meal gets
+  window.mealNeedsStaff = function (name) { return !!(RULES[name] || NORMAL).staff; };   // per meal (Saree has none)
 
   function apply() {
     var on = stepsOn(), n = 0, last = null;
@@ -45,6 +47,7 @@
       b.classList.remove('last-vis');
       if (!show) return;
       n++; last = b;
+            b.dataset.num = ('0' + (2 + n)).slice(-2);   // the big numeral on the left (planner.css shows it)
       var no = b.querySelector('.step-no'), label = 'Step ' + (2 + n);
       if (no && no.dataset.n !== label) { no.textContent = label; no.dataset.n = label; }   // the big numerals count themselves in CSS
     });
@@ -62,6 +65,6 @@
   }
 
   meal.addEventListener('change', apply);
-  document.addEventListener('mealschange', apply);   // quote-form.js fires this when a meal is saved or removed
+  document.addEventListener('mealsselect', apply);   // quote-form.js fires this when a meal is ticked or un-ticked
   apply();
 })();

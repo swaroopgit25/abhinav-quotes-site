@@ -102,7 +102,7 @@ async function buildQuotePdf(q) {
  try { logo = await pdf.embedPng(LOGO_BYTES); } catch (e) { console.log('PDF logo missing:', LOGO); }
 
   // ---- language: English (default), Telugu or Hindi. Text of any of them can be mixed in one line. ----
-  let lang = ['te', 'hi'].indexOf(q.lang) >= 0 ? q.lang : 'en';
+      let lang = ['te'].indexOf(q.lang) >= 0 ? q.lang : 'en';
   const I18N = lang === 'en' ? null : loadI18n();
   const tr = function (t) { return lang === 'en' || !I18N ? t : I18N.tr(t, lang); };
   const indic = {};                                   // { te: {r, b, set}, hi: {...} }
@@ -306,105 +306,86 @@ async function buildQuotePdf(q) {
     }
   }
 
-  // ---------- customer + event, side by side ----------
+   // ---------- customer + event: same layout as the order PDF (label on the left, value on the right) ----------
   const mealList = q.meals || [];
-  const times = mealList.filter(function (m) { return m.time; }).map(function (m) {
-    return mealList.length > 1 ? (m.label || m.meal) + ' ' + m.time : m.time;
-  });
-  const custList = [['Customer name', q.name || '-'], ['Phone', q.phone || '-']];
-  if (q.email) custList.push(['Email', q.email]);
-  if (q.address) custList.push(['Address', q.address]);
-  const evList = [['Event type', q.eventType || '-'], ['Event date', q.date || '-']];
-  if (times.length) evList.push(['Event time', times.join(', ')]);
-  twoCols('CUSTOMER', custList, 'EVENT', evList);
-  y -= 8;
+  const mealName = function (m) { return m.label || m.meal || 'Meal'; };
+  section('CUSTOMER');
+  row('Customer name', q.name || '-');
+  row('Phone', q.phone || '-');
+  if (q.email) row('Email', q.email);
+  if (q.address) row('Address', q.address);
+  y -= 6;
+  section('EVENT');
+  row('Event type', q.eventType || '-');
+  row('Event date', q.date || '-');
+ row('Meals', mealList.map(function (m) { return m.meal || mealName(m); }).join(', ') || '-');
+  y -= 6;
 
-  // ---------- the menu: each meal = green heading bar, dishes on the left, plate picture on the right ----------
+  // ---------- the menu: each meal = gold heading with a line, then the dishes (no pictures, like the order PDF) ----------
   for (const m of mealList) {
-    const head = up(tr(m.label || m.meal || 'Meal')) +
-      (m.time ? '   |   ' + m.time : '') + (m.guests ? '   |   ' + m.guests + ' guests' : '');
+    const head = up(tr(mealName(m))) + (m.time ? '  |  ' + m.time : '') + (m.guests ? '  |  ' + m.guests + ' guests' : '');
     const order = [], groups = {};
     (m.dishes || []).forEach(function (d) {
       const c = d.cat || 'Dishes';
       if (!groups[c]) { groups[c] = []; order.push(c); }
       groups[c].push(tr(d.en));
     });
-
-    // plate picture (if any): size it first so we know how tall this block will be
-    let pic = null, pw = 0, ph = 0, panelH = 0;
-    const PANEL_W = 205;
-    if (typeof m.plate === 'string' && m.plate.indexOf('data:image/png;base64,') === 0 && m.plate.length < 4000000) {
-      try {
-        pic = await pdf.embedPng(Buffer.from(m.plate.split(',')[1], 'base64'));
-        const k = Math.min((PANEL_W - 20) / pic.width, 190 / pic.height, 1.4);
-        pw = pic.width * k; ph = pic.height * k; panelH = ph + 20;
-      } catch (e) { pic = null; console.log('Plate picture skipped:', e.message); }
+    let labW = 0;                                     // one value column for the whole meal
+    order.forEach(function (c) { labW = Math.max(labW, mxB.widthOfTextAtSize(tr(clean(c)), 9)); });
+    const DX = MX + Math.max(122, labW + 14), DW = W - MX - DX;
+    const rows = order.map(function (c) { return { c: c, lines: wrap(groups[c].join(', '), mx, 10.5, DW) }; });
+        const sws = q.staffType === 'Girls' ? 'girls' : (q.staffType === 'Boys & Girls' ? 'boys and girls' : 'boys');
+    if (m.staff !== undefined && m.staff !== '' && m.staff !== null) {            // service staff for THIS meal
+            const nb = parseInt(m.boys, 10) || 0, ng = parseInt(m.girls, 10) || 0;
+      if (m.boys === undefined && m.girls === undefined) {                       // older quotations: one number only
+        const n = parseInt(m.staff, 10) || 0;
+        rows.push({ c: 'Service ' + sws, lines: wrap(n > 0 ? String(n) : 'Please suggest', mx, 10.5, DW) });
+      } else {
+        if (nb > 0) rows.push({ c: 'Service boys', lines: wrap(String(nb), mx, 10.5, DW) });
+        if (ng > 0) rows.push({ c: 'Service girls', lines: wrap(String(ng), mx, 10.5, DW) });
+        if (nb + ng === 0) rows.push({ c: 'Service staff', lines: wrap('Please suggest', mx, 10.5, DW) });
+      }
     }
-    const LBL = lang === 'en' ? 104 : 132, leftW = W - 2 * MX - (pic ? PANEL_W + 14 : 0), DW = leftW - LBL - 6;
-    const rows = order.map(function (c) { return { c: c, lines: wrap(groups[c].join(', '), mx, 10, DW) }; });
-    const leftH = rows.reduce(function (s, r) { return s + r.lines.length * 13 + 8; }, 0);
-    const bodyH = Math.max(leftH, panelH);
-
-    need(22 + 12 + bodyH + 14);                       // heading bar + dishes + picture stay together, but the block is short now
-    page.drawRectangle({ x: MX, y: y - 15, width: W - 2 * MX, height: 22, color: GREEN });
-    dt(clean(head), { x: MX + 10, y: y - 8, size: 9.5, font: mxB, color: HGOLD });
-    let ry = y - 15 - 18;
+    if (m.serving) rows.push({ c: 'Serving style', lines: wrap(m.serving, mx, 10.5, DW) });   // serving style of THIS meal
+    need(Math.min(26 + rows.reduce(function (s, r) { return s + r.lines.length * 13 + 8; }, 0), H - 120));   // keep one meal together on a page
+    dt(clean(head), { x: MX, y: y, size: 10.5, font: mxB, color: GOLD_DK });
+    y -= 6;
+    page.drawLine({ start: { x: MX, y: y }, end: { x: W - MX, y: y }, thickness: 0.6, color: LINE });
+    y -= 20;
     rows.forEach(function (r) {
-      dt(clean(r.c), { x: MX + 4, y: ry, size: 8.5, font: mxB, color: GOLD_DK });
-      r.lines.forEach(function (l, i) { dt(l, { x: MX + 4 + LBL, y: ry - i * 13, size: 10, font: mx, color: INK }); });
-      ry -= r.lines.length * 13 + 8;
-      page.drawLine({ start: { x: MX + 4, y: ry + 9 }, end: { x: MX + leftW - 8, y: ry + 9 }, thickness: 0.4, color: LINE });
+      need(r.lines.length * 13 + 8);
+      dt(clean(r.c), { x: MX, y: y, size: 9, font: mxB, color: GOLD_DK });
+      r.lines.forEach(function (l, i) { dt(l, { x: DX, y: y - i * 13, size: 10.5, font: mx, color: INK }); });
+      y -= r.lines.length * 13 + 8;
     });
-    if (pic) {
-      const px = W - MX - PANEL_W, top = y - 15 - 8;
-      page.drawRectangle({ x: px, y: top - panelH, width: PANEL_W, height: panelH, color: GREEN, borderColor: GOLD, borderWidth: 0.8 });
-      page.drawImage(pic, { x: px + (PANEL_W - pw) / 2, y: top - panelH + 10, width: pw, height: ph });
-    }
-    y = y - 15 - 12 - bodyH - 14;
+    y -= 12;
   }
 
-  // ---------- service and preferences (after the menu) ----------
+  // ---------- service and preferences ----------
   section('SERVICE DETAILS');
-  const svc = [];
-   if (q.staff !== '') svc.push(['Service boys', +q.staff > 0 ? String(+q.staff) : 'Please suggest']);   // '' = not asked for this meal
-  if (q.spice) svc.push(['Spice level', q.spice]);
-  if (q.sweet) svc.push(['Sweetness level', q.sweet]);
-  svc.push(['Pickup / delivery', q.fulfil || '-']);
-  if (q.style) svc.push(['Serving style', q.style]);
+  const sw = q.staffType === 'Girls' ? 'girls' : (q.staffType === 'Boys & Girls' ? 'boys and girls' : 'boys');
+  const perMealStaff = mealList.some(function (m) { return m.staff !== undefined && m.staff !== '' && m.staff !== null; });
+  if (q.staff !== '' && !perMealStaff) row('Service ' + sw, +q.staff > 0 ? String(+q.staff) : 'Please suggest');
+  if (q.spice) row('Spice level', q.spice);
+  if (q.sweet) row('Sweetness level', q.sweet);
+  row('Pickup / delivery', q.fulfil || '-');
+    if (q.style && !mealList.some(function (m) { return m.serving; })) row('Serving style', q.style);
   const extras = (q.extras || []).map(function (e) {
     return e === 'Live counter' && (q.live || []).length ? tr('Live counter') + ' (' + q.live.map(tr).join(', ') + ')' : tr(e);
   });
-  if (extras.length) svc.push(['Extras', extras.join(', ')]);
-  if (q.notes) svc.push(['Special requests', q.notes]);
-    grid(svc);
-    if (q.staff !== '') row('Note', 'Service boys are charged extra. The amount will be confirmed in your final quotation.');
-  y -= 8;
-  
+  if (extras.length) row('Extras', extras.join(', '));
+  if (q.notes) row('Special requests', q.notes);
+  y -= 6;
+  if (q.staff !== '') row('Note', 'Service ' + sw + ' are charged extra. The amount will be confirmed in your final quotation.');
 
-  // ---------- PRICE ----------
-  const price = priceInfo(q);
-  if (price.items.length) {
-    section('PRICE');
-    price.items.forEach(function (it) {
-      if (it.kind === 'standard') row(it.meal + ' - Standard Menu', standardText(it), true);
-      else row(it.meal + ' - All Events Menu', 'Price to be finalised with ' + OWNER_NAME, true);
-    });
+  // no price and no total: the owner confirms the price with the customer
 
-    {                                                           // the TOTAL box 
-      need(46);
-      const boxH = 30;
-      page.drawRectangle({ x: MX, y: y - boxH + 10, width: W - 2 * MX, height: boxH, color: CREAM, borderColor: GOLD, borderWidth: 0.8 });
-      const label = price.total > 0 && price.hasAll ? 'TOTAL (STANDARD MENU MEALS ONLY)' : 'TOTAL';
-      dt(label, { x: MX + 12, y: y - 8, size: 10, font: mxB, color: GOLD_DK });
-      const amt = inr(price.total);
-      dt(amt, { x: W - MX - 12 - mxB.widthOfTextAtSize(amt, 14), y: y - 10, size: 14, font: mxB, color: GREEN });
-      y -= boxH + 12;
-    }
-    if (price.hasStd) row('Note', 'The Standard Menu rate may vary in some seasons or due to inflation.');
-    if (price.hasAll) {
-      row('Note', 'For the All Events Menu, ' + OWNER_NAME + ' will review your selection and contact you to discuss and finalise the price.');
-    }
-  }
+  // ---------- thank-you line at the bottom of the last page ----------
+  const thanks = tr('Thank you for choosing Abhinav Caterers.');
+  const tFont = lang === 'en' ? await pdf.embedFont(StandardFonts.HelveticaOblique) : mx;
+  const tW = lang === 'en' ? tFont.widthOfTextAtSize(thanks, 9) : mx.widthOfTextAtSize(thanks, 9);
+  if (lang === 'en') page.drawText(thanks, { x: (W - tW) / 2, y: 34, size: 9, font: tFont, color: GOLD_DK });
+  else dt('Thank you for choosing Abhinav Caterers.', { x: (W - tW) / 2, y: 34, size: 9, font: mx, color: GOLD_DK });
 
   return Buffer.from(await pdf.save());
 }

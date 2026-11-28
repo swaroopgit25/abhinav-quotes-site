@@ -135,10 +135,6 @@
 
 #vessel .slots { display: none; }
 
-.saved-meals { margin-top: 16px; }
-.saved-meal { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid rgba(245,239,227,.14); border-radius: 12px; margin: 8px 0; }
-.saved-meal button { background: none; border: 0; color: #cda86a; cursor: pointer; }
-.quote-actions .outline { margin-right: 10px; }
 
 .picked { position: relative; }
 .clear-all { position: absolute; top: 0; right: 0; background: none; border: 1px solid rgba(245,239,227,.25); color: #cda86a; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 12px; cursor: pointer; }
@@ -156,7 +152,6 @@
   .stage .tabs, .builder .stage .tabs { overflow-x: auto; flex-wrap: nowrap; justify-content: flex-start; -webkit-overflow-scrolling: touch; }
   .back { position: static; display: block; margin: 0 0 14px; padding: 0; }
   .stage .tab { white-space: nowrap; }
-  .saved-meal { flex-direction: column; align-items: flex-start; }
 }
 
 /* ===== planner steps: details -> plate -> service ===== */
@@ -272,7 +267,7 @@
 .svc { counter-reset: st 2; }
 .svc .svc-block { position: relative; display: grid; grid-template-columns: 250px 1fr; column-gap: 34px; align-items: start; padding: 34px 36px; }
 .svc .svc-block > .step-no { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }   /* the big numeral replaces it */
-.svc .svc-block::before { counter-increment: st; content: counter(st, decimal-leading-zero); grid-column: 1; grid-row: 1; font: 600 76px/.8 'Cormorant Garamond', Georgia, serif; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1px var(--gold); }
+.svc .svc-block::before { content: attr(data-num); grid-column: 1; grid-row: 1; font: 600 76px/.8 'Cormorant Garamond', Georgia, serif; letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1px var(--gold); }
 .svc .svc-block > h3 { grid-column: 1; grid-row: 2; margin: 14px 0 0; font-size: 34px; }
 .svc .svc-block > .svc-note { grid-column: 1; grid-row: 3; margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--muted); }
 .svc .svc-block > .qf-grid, .svc .svc-block > .spice-meter { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
@@ -380,8 +375,7 @@
 .lang-btns button { min-height: 44px; padding: 10px 22px; border-radius: 999px; border: 1px solid var(--gold, #cda86a); background: transparent; color: var(--gold, #cda86a); font: 600 16px/1 'DM Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif; cursor: pointer; }
 .lang-btns button[aria-pressed="true"] { background: var(--gold, #cda86a); color: #0c1d18; }
 .mf-multi { margin-top: 8px; padding: 10px 14px; border-left: 3px solid var(--gold, #cda86a); background: rgba(205, 168, 106, .08); border-radius: 6px; }
-html[data-lang="te"] .chip small, html[data-lang="hi"] .chip small,
-html[data-lang="te"] .mf-rate-note .te, html[data-lang="hi"] .mf-rate-note .te { display: none; }
+html[data-lang="te"] .chip small, html[data-lang="hi"] .chip small { display: none; }
 html[data-lang="te"] #planner, html[data-lang="te"] #planner * { font-family: 'Noto Sans Telugu', 'Nirmala UI', Gautami, system-ui, sans-serif; letter-spacing: 0; }
 html[data-lang="hi"] #planner, html[data-lang="hi"] #planner * { font-family: 'Noto Sans Devanagari', 'Nirmala UI', Mangal, system-ui, sans-serif; letter-spacing: 0; }
 html[data-lang="te"] #planner .lang-btns button, html[data-lang="hi"] #planner .lang-btns button { font-family: 'DM Sans', 'Noto Sans Telugu', 'Noto Sans Devanagari', system-ui, sans-serif; }

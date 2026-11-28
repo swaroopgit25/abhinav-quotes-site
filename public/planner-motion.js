@@ -7,6 +7,8 @@
 
   /* ---- 1. icons: one place to edit. The HTML only says data-ico="truck" ---- */
   var ICONS = {
+    waiterb: '<circle cx="12" cy="7" r="3.6"/><path d="M5 21v-3a7 7 0 0 1 14 0v3z"/><path d="M10 15.5l2 2.5 2-2.5"/>',
+    waiterg: '<circle cx="12" cy="7" r="3.6"/><path d="M15.4 8.8c1.6 2.4 1.2 5 0 7"/><path d="M4.5 22l3.5-8a4.5 4.5 0 0 1 8 0l3.5 8z"/>',
     truck:   '<path d="M2 7h11v9H2z"/><path d="M13 10h4l3 3v3h-7"/><circle class="wheel" cx="6" cy="18" r="1.8"/><circle class="wheel" cx="17" cy="18" r="1.8"/>',
     bag:     '<path d="M5 9h14l-1 11H6z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/>',
     buffet:  '<path d="M2 18h20"/><path class="lid" d="M3 18a3 3 0 0 1 6 0"/><path class="lid" d="M9 18a3 3 0 0 1 6 0"/><path class="lid" d="M15 18a3 3 0 0 1 6 0"/>',
@@ -33,7 +35,8 @@
     tray:    '<path d="M2 19h20"/><path d="M6 8h5l-.8 11H6.8z"/><path d="M13.5 11h4.5l-.6 8h-3.3z"/>',
     drinkbar:'<path d="M3 9h18l-1.5-5h-15z"/><path d="M5 9v11h14V9"/><path d="M9 20v-6h6v6"/>',
     dispenser:'<rect x="6" y="3" width="12" height="10" rx="2"/><path d="M12 13v3"/><path d="M8 16h8v5H8z"/>'
-  };
+    };
+        
   function paintIcons() {
     Array.prototype.forEach.call(document.querySelectorAll('.ico[data-ico]'), function (el) {
       if (el.firstChild || !ICONS[el.dataset.ico]) return;
@@ -41,7 +44,10 @@
     });
   }
 
-  /* ---- 2. live counters: ticking "Live counter" opens the list ---- */
+
+
+    window.paintIcons = paintIcons;   // quote-form.js calls this after it draws the serving-style cards
+    // /* ---- 2. live counters: ticking "Live counter" opens the list ---- */
   var LIVE = [['Paan', 'paan'], ['Bobbatlu', 'bobbatlu'], ['Dosa', 'dosa'], ['Puri Counter', 'puri'], ['Chaat', 'chaat'],
               ['Jalebi', 'jalebi'], ['Pani puri', 'panipuri'], ['Ice cream', 'icecream'],
               ['Ice carving', 'icecarve'], ['Veg carving', 'vegcarve'], ['Fruit stall', 'fruitstall']];   // add or remove here
@@ -60,19 +66,27 @@
   });
 
   /* ---- 3. service boys: a little waiter pops in for each one ---- */
-  var staff = $('q-staff'), crew = $('crew'), CAP = 16;
+    var staff = $('q-staff'), crew = $('crew'), CAP = 16;
   var more = document.createElement('span'); more.className = 'more'; more.hidden = true; crew.appendChild(more);
-  var waiter = '<svg viewBox="0 0 24 32" width="26" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4.5"/><path d="M4 30v-7a8 8 0 0 1 16 0v7z"/><path d="M9 20l3 3 3-3"/></svg>';
-  function renderCrew() {
-    var n = Math.max(0, Math.min(99, Math.round(+staff.value) || 0)), want = Math.min(n, CAP);
-    var have = crew.querySelectorAll('.waiter');
-    for (var i = have.length; i < want; i++) {
-      var w = document.createElement('span'); w.className = 'waiter new'; w.innerHTML = waiter;
-      crew.insertBefore(w, more);
-    }
-    for (var j = have.length; j > want; j--) crew.removeChild(have[j - 1]);
+  var SVG = '<svg viewBox="0 0 24 32" width="26" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
+  var waiterBoy = SVG + '<circle cx="12" cy="7" r="4.5"/><path d="M4 30v-7a8 8 0 0 1 16 0v7z"/><path d="M9 20l3 3 3-3"/></svg>';
+  var waiterGirl = SVG + '<circle cx="12" cy="7" r="4.5"/><path d="M16.2 9c2 3 1.4 6.5 0 9"/><path d="M3 30l4.5-8.5a5.5 5.5 0 0 1 9 0L21 30z"/></svg>';
+   function renderCrew() {
+    var c = window.staffCounts ? window.staffCounts() : { boys: Math.round(+staff.value) || 0, girls: 0 };
+    var n = c.boys + c.girls;
+    var wantB = Math.min(c.boys, CAP), wantG = Math.min(c.girls, CAP - wantB);
+    syncCrew('boy', wantB, waiterBoy); syncCrew('girl', wantG, waiterGirl);
     more.textContent = '+' + (n - CAP); more.hidden = n <= CAP;
     if (!reduce) { staff.classList.remove('bump'); void staff.offsetWidth; staff.classList.add('bump'); }
+  }
+  function syncCrew(type, want, svg) {          // boys stand first, girls after them
+    var have = crew.querySelectorAll('.waiter.' + type);
+    for (var i = have.length; i < want; i++) {
+      var w = document.createElement('span'); w.className = 'waiter new ' + type; w.innerHTML = svg;
+      crew.insertBefore(w, type === 'boy' ? (crew.querySelector('.waiter.girl') || more) : more);
+    }
+    for (var j = have.length; j > want; j--) crew.removeChild(have[j - 1]);
+
   }
   ['q-staff-minus', 'q-staff-plus'].forEach(function (id) { $(id).addEventListener('click', renderCrew); });
   staff.addEventListener('change', renderCrew);
@@ -82,6 +96,7 @@
   var NOTES = {
     'Event details': 'Tell us about the occasion and who it is for.',
     'Service boys': 'Trained helpers to serve your guests with a smile.',
+        'Service staff': 'Trained helpers to serve your guests with a smile.',
     'Pickup or delivery': 'We can bring it to your door, or you can collect it.',
     'Spice level': 'We cook to your family’s taste.',
         'Sweetness level': 'We sweeten the drinks to your guests’ taste.',

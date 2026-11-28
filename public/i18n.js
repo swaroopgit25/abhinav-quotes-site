@@ -62,16 +62,15 @@
 
   /* ---- the three language buttons, at the very top of the planner ---- */
   var box = document.createElement('div');
-  box.className = 'lang-pick'; box.setAttribute('data-no-i18n', ''); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Language / భాష / भाषा');
-  box.innerHTML = '<p class="lang-q">Choose your language · భాషను ఎంచుకోండి · अपनी भाषा चुनें</p><div class="lang-btns">' +
+  box.className = 'lang-pick'; box.setAttribute('data-no-i18n', ''); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Language / భాష');
+  box.innerHTML = '<p class="lang-q">Choose your language · భాషను ఎంచుకోండి </p><div class="lang-btns">' +
     '<button type="button" data-lang="en" aria-pressed="true">English</button>' +
-    '<button type="button" data-lang="te" aria-pressed="false" lang="te">తెలుగు</button>' +
-    '<button type="button" data-lang="hi" aria-pressed="false" lang="hi">हिन्दी</button></div>';
+     '<button type="button" data-lang="te" aria-pressed="false" lang="te">తెలుగు</button></div>';
   var mf = document.getElementById('mf');
   if (mf) mf.insertBefore(box, mf.firstChild); else planner.insertBefore(box, planner.firstChild);
 
   function setLang(l) {
-    if (['en', 'te', 'hi'].indexOf(l) < 0 || l === window.LANG) return;
+    if (['en', 'te'].indexOf(l) < 0 || l === window.LANG) return;
     window.LANG = l;
     document.documentElement.setAttribute('data-lang', l);
     Array.prototype.forEach.call(box.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', b.dataset.lang === l ? 'true' : 'false'); });

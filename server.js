@@ -58,7 +58,7 @@ async function resendUnpushed() {
 setInterval(function () { resendUnpushed().catch(function () {}); }, 15 * 60 * 1000);
 
 const FIELDS = ['name', 'phone', 'email', 'address', 'eventType', 'date', 'meal', 'time', 'guests',
-  'spice', 'sweeet' , 'staff', 'fulfil', 'notes', 'style', 'extras', 'live', 'meals'];
+  'spice', 'sweet', 'staff', 'staffType', 'fulfil', 'notes', 'style', 'extras', 'live', 'meals'];
 function toPayload(q) {
   const out = { source: 'website', websiteQuoteId: String(q._id || ''), createdAt: q.createdAt };
   FIELDS.forEach(function (f) { if (q[f] !== undefined) out[f] = q[f]; });
@@ -101,12 +101,12 @@ app.post('/api/quote', async (req, res) => {
   const doc = { createdAt: new Date(), pushed: false };
   FIELDS.forEach(function (f) { if (b[f] !== undefined) doc[f] = b[f]; });
     const pdfDoc = Object.assign({}, doc);
-      pdfDoc.lang = ['te', 'hi'].indexOf(b.lang) >= 0 ? b.lang : 'en';
+            pdfDoc.lang = ['te'].indexOf(b.lang) >= 0 ? b.lang : 'en';
   if (Array.isArray(doc.meals)) doc.meals = doc.meals.map(function (m) { const c = Object.assign({}, m); delete c.plate; return c; });
   try {
     if (quotes) await quotes.insertOne(doc);            // adds doc._id
     res.json({ ok: true, saved: !!quotes });            // the customer is not kept waiting
-  } catch (e) { return res.status(500).json({ ok: false }); }
+  } catch (e) { console.log('Saving the quotation FAILED:', e.message); return res.status(500).json({ ok: false }); }
 
     // email the PDF quotation (never breaks the customer's response)
  const emailed = await emailWithRetry(pdfDoc);
@@ -168,7 +168,7 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, () => {
-   ['en', 'te', 'hi'].reduce(function (p, l) { return p.then(function () { return buildQuotePdf({ name: 'warm-up', phone: '0', meals: [], lang: l }); }); }, Promise.resolve()).catch(function () {});
+   ['en', 'te'].reduce(function (p, l) { return p.then(function () { return buildQuotePdf({ name: 'warm-up', phone: '0', meals: [], lang: l }); }); }, Promise.resolve()).catch(function () {});
   console.log('Running on http://localhost:' + PORT);
   console.log('Serving files from: ' + PUBLIC_DIR);
   console.log('index.html found: ' + fs.existsSync(path.join(PUBLIC_DIR, 'index.html')));

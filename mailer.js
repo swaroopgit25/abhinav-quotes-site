@@ -2,7 +2,7 @@
 // Normal SMTP ports are blocked on Render's free plan, so we do not use SMTP.
 // Needs these in .env (and in the Render dashboard): GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET, GMAIL_REFRESH_TOKEN
 const fs = require('fs');
-const { priceInfo, standardText, inr, OWNER_NAME } = require('./pricing');
+
 const { loadI18n } = require('./i18n-server');
 
 // The customer's email follows the language they chose on the website (en / te / hi). The owner's email stays English.
@@ -87,7 +87,7 @@ function buildMime(o) {
 }
 
 function emailHtml(q, hasLogo, forOwner) {
-  const L = !forOwner && ['te', 'hi'].indexOf(q.lang) >= 0 ? q.lang : 'en', X = EMAIL_TXT[L];
+  const L = !forOwner && ['te'].indexOf(q.lang) >= 0 ? q.lang : 'en', X = EMAIL_TXT[L];
   const T = function (t) { return L === 'en' ? t : loadI18n().tr(t, L); };
   const detail = function (label, value) {
     return value ? '<tr><td style="padding:5px 14px 5px 0;color:#8a7a5a;font-size:12px;letter-spacing:' + (L === 'en' ? '1px' : '0') + ';' + (L === 'en' ? 'text-transform:uppercase;' : '') + 'white-space:nowrap;vertical-align:top">' + esc(T(label)) +
@@ -98,21 +98,29 @@ function emailHtml(q, hasLogo, forOwner) {
       '<table role="presentation" cellpadding="0" cellspacing="0" style="margin:6px 0">' + rows + '</table>';
   };
   const extras = (q.extras || []).map(function (e) { return e === 'Live counter' && (q.live || []).length ? 'Live counter (' + q.live.join(', ') + ')' : e; }).join(', ');
+    // service staff lines for one meal: boys and girls are shown separately (older quotations had one number only)
+  const staffLines = function (m) {
+    const line = function (label, val) { return '<div style="font-size:13px;margin:3px 0"><b style="color:#8a6d2f">' + esc(T(label)) + ':</b> ' + esc(val) + '</div>'; };
+    if (m.boys === undefined && m.girls === undefined) {
+      const n = parseInt(m.staff, 10) || 0;
+      return line('Service ' + (q.staffType === 'Girls' ? 'girls' : 'boys'), n > 0 ? String(n) : T('Please suggest'));
+    }
+    const nb = parseInt(m.boys, 10) || 0, ng = parseInt(m.girls, 10) || 0;
+    return (nb > 0 ? line('Service boys', String(nb)) : '') + (ng > 0 ? line('Service girls', String(ng)) : '') +
+      (nb + ng === 0 ? line('Service staff', T('Please suggest')) : '');
+  };
   const meals = (q.meals || []).map(function (m) {
     const groups = {}, order = [];
     (m.dishes || []).forEach(function (d) { const c = d.cat || 'Dishes'; if (!groups[c]) { groups[c] = []; order.push(c); } groups[c].push(T(d.en)); });
     return '<div style="margin:22px 0 4px;font-weight:bold;color:#112a21;border-bottom:1px solid #eadfc8;padding-bottom:4px">' +
       esc(T((m.label || m.meal)) + (m.time ? ' · ' + m.time : '') + (m.guests ? ' · ' + T(m.guests + ' guests') : '')) + '</div>' +
-      order.map(function (c) { return '<div style="font-size:13px;margin:3px 0"><b style="color:#8a6d2f">' + esc(T(c)) + ':</b> ' + esc(groups[c].join(', ')) + '</div>'; }).join('');
+            order.map(function (c) { return '<div style="font-size:13px;margin:3px 0"><b style="color:#8a6d2f">' + esc(T(c)) + ':</b> ' + esc(groups[c].join(', ')) + '</div>'; }).join('') +
+      (m.staff !== undefined && m.staff !== '' && m.staff !== null      // service staff for this meal
+                        ? staffLines(m) : '') +
+      (m.serving ? '<div style="font-size:13px;margin:3px 0"><b style="color:#8a6d2f">' + esc(T('Serving style')) + ':</b> ' + esc(T(m.serving)) + '</div>' : '');
   }).join('');
-
-    const price = priceInfo(q);
-  const priceRows = price.items.map(function (it) {
-    return it.kind === 'standard'
-      ? detail(it.meal + ' - Standard Menu', standardText(it))
-      : detail(it.meal + ' - All Events Menu', forOwner ? 'Price to be negotiated with the customer' : 'Price to be finalised with ' + OWNER_NAME);
-  }).join('') + (price.hasStd && price.total > 0 ? detail(price.hasAll ? 'Total (Standard Menu only)' : 'Total', inr(price.total)) : '');
-  const priceBlock = price.items.length ? section('PRICE', priceRows) : '';
+    const perMealStaff = (q.meals || []).some(function (m) { return m.staff !== undefined && m.staff !== '' && m.staff !== null; });
+  
 
 
   const logo = hasLogo ? '<td width="84" style="padding:16px 0 16px 20px"><img src="cid:abhinav-logo" width="64" height="64" alt="Abhinav Caterers" style="display:block;border-radius:50%;border:0"></td>' : '<td width="20"></td>';
@@ -129,9 +137,9 @@ function emailHtml(q, hasLogo, forOwner) {
     section('CUSTOMER', detail('Customer name', q.name) + detail('Phone', q.phone) + detail('Email', q.email) + detail('Address', q.address)) +
     section('EVENT', detail('Event type', q.eventType) + detail('Event date', q.date)) +
         meals +
-    priceBlock +
-        section('SERVICE DETAILS', (q.staff === '' ? '' : detail('Service boys', +q.staff > 0 ? String(+q.staff) : 'Please suggest')) + detail('Spice level', q.spice) + detail('Sweetness level', q.sweet) + detail('Pickup / delivery', q.fulfil) +
-      detail('Serving style', q.style) + detail('Extras', extras) + detail('Special requests', q.notes)) +
+   
+        section('SERVICE DETAILS', (q.staff === '' || perMealStaff ? '' : detail('Service ' + (q.staffType === 'Girls' ? 'girls' : (q.staffType === 'Boys & Girls' ? 'boys and girls' : 'boys')), +q.staff > 0 ? String(+q.staff) : 'Please suggest')) + detail('Spice level', q.spice) + detail('Sweetness level', q.sweet) + detail('Pickup / delivery', q.fulfil) +
+      detail('Serving style', (q.meals || []).some(function (m) { return m.serving; }) ? '' : q.style) + detail('Extras', extras) + detail('Special requests', q.notes)) +
        (forOwner
       ? '<p style="margin-top:24px">The customer\'s quotation is attached as a PDF.</p>' +
         '<p>Please call <b>' + esc(q.name) + '</b> on <a href="tel:' + esc(String(q.phone || '').replace(/[^\d+]/g, '')) + '">' + esc(q.phone) + '</a> to talk through the details and confirm the price.</p>' +
@@ -174,7 +182,7 @@ async function sendQuoteEmail(q, pdfBuffer, filename) {
       try {
         await postRaw(buildMime({
           to: customer, filename: filename, pdf: pdfBuffer, logo: logo, html: emailHtml(q, !!logo, false),
-          subject: EMAIL_TXT[['te', 'hi'].indexOf(q.lang) >= 0 ? q.lang : 'en'].subject
+          subject: EMAIL_TXT[['te'].indexOf(q.lang) >= 0 ? q.lang : 'en'].subject
         }));
         console.log('Customer email sent to ' + customer);
         break;
