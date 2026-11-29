@@ -4,6 +4,7 @@
   var MENU = window.MENU || [], TE = window.MENU_TE || {};
   var tabs = document.getElementById('mn-tabs');
   var chipsBox = document.getElementById('mn-cats');
+    var planBox = document.getElementById('mn-plan');
   var listBox = document.getElementById('mn-list');
   var countBox = document.getElementById('mn-count');
   var search = document.getElementById('mn-search');
@@ -72,6 +73,16 @@
     var cats = catsOf(menuKey);
     if (openIdx !== null && openIdx >= cats.length) openIdx = null;
     var q = search.value.trim().toLowerCase();
+        // Standard Menu only: "You choose: 1 Sweet · 1 Hot Snacks · 1 Plain Rice …" (taken from the plan above)
+    if (planBox) {
+      var plan = SETS[menuKey].plan;
+      planBox.hidden = !plan;
+      planBox.innerHTML = plan ? '<span class="mn-plan-l">You choose:</span>' + cats.map(function (c) {
+        return plan[c.name] ? '<span class="mn-plan-i">' + esc(plan[c.name].replace('- ', ' ')) + '</span>' : '';
+           }).join('') +
+        '<span class="mn-plan-n">Choosing 2 Rice: no North Indian Curry, and up to 2 South Indian Curries.</span>' +
+        '<span class="mn-plan-n">Choosing 2 Biryani Rice: no South Indian Curry, and up to 2 North Indian Curries.</span>' : '';
+    }
 
     chipsBox.innerHTML = cats.map(function (c, i) {
       var on = !q && i === openIdx;

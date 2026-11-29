@@ -362,14 +362,19 @@ async function buildQuotePdf(q) {
   }
 
   // ---------- service and preferences ----------
-  section('SERVICE DETAILS');
+  const plateMeals = mealList.filter(function (m) { return m.plateType; });          // banana leaf, yellow leaf plate, green leaf-print plate, natural leaf plate
+  const hasWater = mealList.some(function (m) { return (m.dishes || []).some(function (d) { return /water/i.test(d.cat || '') && /bisleri|tata/i.test(d.en || ''); }); });
+  // keep the whole EXTRAS block (heading, rows and notes) on one page: if it will not fit, it starts on the next page
+  need(30 + (2 + (q.spice ? 1 : 0) + (q.sweet ? 1 : 0) + ((q.extras || []).length ? 1 : 0) + plateMeals.length) * 24 + (q.notes ? 30 : 0) + (q.staff !== '' ? 38 : 0) + (hasWater ? 38 : 0));
+  section('EXTRAS');
   const sw = q.staffType === 'Girls' ? 'girls' : (q.staffType === 'Boys & Girls' ? 'boys and girls' : 'boys');
   const perMealStaff = mealList.some(function (m) { return m.staff !== undefined && m.staff !== '' && m.staff !== null; });
   if (q.staff !== '' && !perMealStaff) row('Service ' + sw, +q.staff > 0 ? String(+q.staff) : 'Please suggest');
   if (q.spice) row('Spice level', q.spice);
   if (q.sweet) row('Sweetness level', q.sweet);
   row('Pickup / delivery', q.fulfil || '-');
-    if (q.style && !mealList.some(function (m) { return m.serving; })) row('Serving style', q.style);
+  if (q.style && !mealList.some(function (m) { return m.serving; })) row('Serving style', q.style);
+  plateMeals.forEach(function (m) { row(plateMeals.length > 1 ? tr(mealName(m)) + ' - ' + tr('Plate type') : 'Plate type', tr(m.plateType)); });
   const extras = (q.extras || []).map(function (e) {
     return e === 'Live counter' && (q.live || []).length ? tr('Live counter') + ' (' + q.live.map(tr).join(', ') + ')' : tr(e);
   });
@@ -377,6 +382,7 @@ async function buildQuotePdf(q) {
   if (q.notes) row('Special requests', q.notes);
   y -= 6;
   if (q.staff !== '') row('Note', 'Service ' + sw + ' are charged extra. The amount will be confirmed in your final quotation.');
+  if (hasWater) row('Note', 'Water bottles are charged extra. The amount will be confirmed in your final quotation.');   // only when a water bottle was chosen
 
   // no price and no total: the owner confirms the price with the customer
 

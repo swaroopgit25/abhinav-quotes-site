@@ -83,3 +83,13 @@
   .mn-drop-head h3 { font-size: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .mn-item { animation: none; } .mn-drop { transition: none; } }
+
+/* Standard Menu: what the customer picks, e.g. 1 Sweet, 1 Hot Snacks ... */
+.mn-plan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.mn-plan[hidden] { display: none; }
+.mn-plan-l { color: var(--muted); font-size: 12px; letter-spacing: .06em; margin-right: 4px; }
+.mn-plan-i { padding: 5px 12px; border: 1px solid rgba(205,168,106,.45); border-radius: 999px; color: var(--gold); font-size: 12.5px; background: rgba(205,168,106,.07); }
+@media (max-width: 560px) { .mn-plan { gap: 6px; } .mn-plan-i { font-size: 12px; padding: 4px 10px; } }
+
+.mn-plan-n { flex: 0 0 100%; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.mn-plan-i + .mn-plan-n { margin-top: 4px; }

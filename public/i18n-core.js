@@ -146,6 +146,18 @@
     ['Ice Creams', 'ఐస్ క్రీమ్స్', 'आइसक्रीम'],
     ['Special Items', 'ప్రత్యేక ఐటమ్స్', 'विशेष आइटम'],
     ['Default Items', 'డిఫాల్ట్ ఐటమ్స్', 'डिफ़ॉल्ट आइटम'],
+        ['You choose:', 'మీరు ఎంచుకునేవి:', 'आप चुनें:'],
+    ['1 Sweet', '1 స్వీట్', '1 मिठाई'],
+    ['1 Hot Snacks', '1 హాట్ స్నాక్స్', '1 हॉट स्नैक्स'],
+    ['1 Plain Rice', '1 ప్లెయిన్ రైస్', '1 प्लेन राइस'],
+    ['1 Biryani Rice', '1 బిర్యానీ రైస్', '1 बिरयानी राइस'],
+    ['1 South Indian Curry', '1 సౌత్ ఇండియన్ కూర', '1 साउथ इंडियन करी'],
+    ['1 North Indian Curry', '1 నార్త్ ఇండియన్ కూర', '1 नॉर्थ इंडियन करी'],
+    ['1 South Indian Fry', '1 సౌత్ ఇండియన్ ఫ్రై', '1 साउथ इंडियन फ्राई'],
+    ['1 Dal', '1 పప్పు', '1 दाल'],
+    ['1 Liquid', '1 పులుసు / చారు', '1 सांबार / रसम'],
+        ['Choosing 2 Rice: no North Indian Curry, and up to 2 South Indian Curries.', '2 రైస్ ఎంచుకుంటే: నార్త్ ఇండియన్ కూర ఉండదు, సౌత్ ఇండియన్ కూరలు 2 వరకు ఎంచుకోవచ్చు.', '2 राइस चुनने पर: नॉर्थ इंडियन करी नहीं, साउथ इंडियन करी 2 तक चुन सकते हैं।'],
+    ['Choosing 2 Biryani Rice: no South Indian Curry, and up to 2 North Indian Curries.', '2 బిర్యానీ రైస్ ఎంచుకుంటే: సౌత్ ఇండియన్ కూర ఉండదు, నార్త్ ఇండియన్ కూరలు 2 వరకు ఎంచుకోవచ్చు.', '2 बिरयानी राइस चुनने पर: साउथ इंडियन करी नहीं, नॉर्थ इंडियन करी 2 तक चुन सकते हैं।'],
     ['Default items', 'డిఫాల్ట్ ఐటమ్స్', 'डिफ़ॉल्ट आइटम'],
     ['Starters', 'స్టార్టర్స్', 'स्टार्टर'],
     ['Sides', 'సైడ్స్', 'साइड'],
@@ -187,6 +199,7 @@
     ['Choose boys, girls or both for every meal. Use the − and + buttons.', 'ప్రతి భోజనానికి అబ్బాయిలు, అమ్మాయిలు లేదా ఇద్దరినీ ఎంచుకోండి. − మరియు + బటన్లు వాడండి.', 'हर भोजन के लिए लड़के, लड़कियाँ या दोनों चुनें। − और + बटन दबाएं।'],
     ['Note: Service boys and girls are charged extra. The amount will be confirmed in your final quotation.', 'గమనిక: సర్వీస్ బాయ్స్, గర్ల్స్ కు అదనపు ఛార్జీలు వర్తిస్తాయి. ఆ మొత్తాన్ని మీ తుది కొటేషన్ లో తెలియజేస్తాము.', 'नोट: सर्विस बॉय और गर्ल्स के लिए अतिरिक्त शुल्क लगेगा। राशि आपके अंतिम कोटेशन में बताई जाएगी।'],
         ['Thank you for your request ✓', 'మీ అభ్యర్థనకు ధన్యవాదాలు ✓', 'आपके अनुरोध के लिए धन्यवाद ✓'],
+            ['Mrs. Vuppala Jagadeeswari will review your meal details and call you with the final quotation and price.', NAME_TE + ' గారు మీ భోజన వివరాలను పరిశీలించి, తుది కొటేషన్ మరియు ధరతో మీకు కాల్ చేస్తారు.', NAME_HI + ' जी आपके भोजन का विवरण देखकर अंतिम कोटेशन और कीमत के साथ आपको कॉल करेंगी।'],
     ['Mrs. Vuppala Jagadeeswari will review all your meal types and call you with the final quotation and price.', NAME_TE + ' గారు మీ అన్ని భోజన రకాలను పరిశీలించి, తుది కొటేషన్ మరియు ధరతో మీకు కాల్ చేస్తారు.', NAME_HI + ' जी आपके सभी भोजन प्रकारों को देखकर अंतिम कोटेशन और कीमत के साथ आपको कॉल करेंगी।'],
         ['Water bottles are charged extra. The amount will be confirmed in your final quotation.', 'వాటర్ బాటిళ్లకు అదనపు ఛార్జీలు వర్తిస్తాయి. ఆ మొత్తాన్ని మీ తుది కొటేషన్ లో తెలియజేస్తాము.', 'वाटर बोतलों के लिए अलग से शुल्क लगेगा। राशि आपके अंतिम कोटेशन में बताई जाएगी।'],
     ['Pickup or delivery', 'పికప్ లేదా డెలివరీ', 'पिकअप या डिलीवरी'],
@@ -267,6 +280,8 @@
     ['CUSTOMER', 'కస్టమర్', 'ग्राहक'],
     ['EVENT', 'వేడుక', 'कार्यक्रम'],
     ['SERVICE DETAILS', 'సేవా వివరాలు', 'सेवा विवरण'],
+    ['EXTRAS', 'అదనపు సేవలు', 'अतिरिक्त सेवाएं'],
+    ['Plate type', 'ప్లేటు రకం', 'प्लेट का प्रकार'],
     ['NOTES', 'గమనికలు', 'नोट्स'],
     ['contd.', 'కొనసాగింపు', 'जारी'],
     ['Pure vegetarian | Outdoor catering', 'శుద్ధ శాకాహారం | ఔట్‌డోర్ క్యాటరింగ్', 'शुद्ध शाकाहारी | आउटडोर कैटरिंग'],
@@ -379,4 +394,5 @@
   }
   root.I18N = { tr: tr, dish: dish, text: D, all: all, LANGS: ['en', 'te', 'hi'] };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.I18N;
-})(typeof window !== 'undefined' ? window : globalThis);
+})
+(typeof window !== 'undefined' ? window : globalThis);

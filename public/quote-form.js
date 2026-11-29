@@ -381,14 +381,22 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
 
       // ---- every chosen meal, with its dishes ----
   function title(m) { return (m.label || m.meal) + (m.time ? ' · ' + m.time : '') + (m.guests ? ' · ' + m.guests + ' guests' : ''); }
+  // plate the customer chose for a meal (only the four leaf plates are listed in the quotation)
+  const PLATE_IDS = ['banana', 'yellow', 'green', 'leaf'];
+  function plateTypeOf(st) {
+    const id = st && st.vessel;
+    if (PLATE_IDS.indexOf(id) < 0) return '';
+    const v = (window.VESSELS || []).filter(function (x) { return x.id === id; })[0];
+    return v ? v.label : '';
+  }
   function collectMeals() {
       const hasMealStaff = function (meals) { return meals.some(function (m) { return m.staff !== '' && m.staff !== undefined; }); };
-    if (active) { const r = rec(active); r.picked = window.getPicked().slice(); }
+    if (active) { const r = rec(active); r.picked = window.getPicked().slice(); r.style = window.getPlateStyle ? window.getPlateStyle() : r.style; }
     return sel.map(function (n) {
            const r = rec(n);
       const hasStaff = needsStaff(n) && (window.stepsOn ? !!window.stepsOn().staff : true);
       return { meal: n, label: mealLabel(n), menu: window.menuModeOf ? window.menuModeOf(n) : '', time: r.time,
-        guests: r.guests || '', staff: hasStaff ? clampStaff(r.staff) : '', boys: hasStaff ? clampStaff(r.boys) : '', girls: hasStaff ? clampStaff(r.girls) : '', serving: servingOf(n), picked: r.picked, lines: dishLines(r.picked), plate: r.plate };
+        guests: r.guests || '', staff: hasStaff ? clampStaff(r.staff) : '', boys: hasStaff ? clampStaff(r.boys) : '', girls: hasStaff ? clampStaff(r.girls) : '', serving: servingOf(n), plateType: plateTypeOf(r.style), picked: r.picked, lines: dishLines(r.picked), plate: r.plate };
     });
   }
 
@@ -419,7 +427,7 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
     const cur = meals.filter(function (m) { return m.meal === active; })[0];
     if (cur) cur.plate = png;
     const payload = Object.assign({}, d, { meals: meals.map(function (m) {
-           return { meal: m.meal, label: m.label, menu: m.menu, time: m.time, guests: m.guests, staff: m.staff, boys: m.boys, girls: m.girls, serving: m.serving, plate: m.plate || '',
+           return { meal: m.meal, label: m.label, menu: m.menu, time: m.time, guests: m.guests, staff: m.staff, boys: m.boys, girls: m.girls, serving: m.serving, plateType: m.plateType || '', plate: m.plate || '',
         dishes: m.picked.map(function (p) { return { en: p.en, zone: p.zone, cat: p.cat || window.ZONE_LABELS[p.zone] }; }) };
     }) });
 
@@ -477,7 +485,9 @@ function downloadPdf(payload) {
     box.innerHTML = '';
     const thanks = el('div', 'qr-thanks');
     thanks.appendChild(el('h4', '', 'Your quotation has been sent ✓'));
-    thanks.appendChild(el('p', '', 'Mrs. Vuppala Jagadeeswari will review all your meal types and call you with the final quotation and price.'));
+        thanks.appendChild(el('p', '', (meals && meals.length === 1)
+      ? 'Mrs. Vuppala Jagadeeswari will review your meal details and call you with the final quotation and price.'
+      : 'Mrs. Vuppala Jagadeeswari will review all your meal types and call you with the final quotation and price.'));
     thanks.appendChild(el('p', '', 'Thank you for choosing Abhinav Caterers.'));
     box.appendChild(thanks);
     const dl = el('button', 'outline', 'Download PDF'); dl.type = 'button';
