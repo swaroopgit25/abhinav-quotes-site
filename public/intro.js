@@ -719,6 +719,5 @@ window.scrollTo(0, 0);
 
     start();
   }
-/* test hook (harmless in production) */
-  window.__cin = { step: step, finish: finish, isDone: function () { return done; } };
+
 })();
