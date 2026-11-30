@@ -703,6 +703,22 @@ window.scrollTo(0, 0);
   var timeout = new Promise(function (res) { setTimeout(res, 2500); });
   Promise.race([Promise.all([fontsP, leafP]), timeout]).then(start);
 
-  /* test hook (harmless in production) */
+
+  /*
+   * Start the intro immediately instead of waiting for fonts
+   * and the large banana-leaf image.
+   */
+  if (leaf.complete && leaf.naturalWidth) {
+    start();
+  } else {
+    leaf.addEventListener('load', function () {
+      if (started && !done && !P) {
+        buildParticles();
+      }
+    }, { once: true });
+
+    start();
+  }
+/* test hook (harmless in production) */
   window.__cin = { step: step, finish: finish, isDone: function () { return done; } };
 })();
