@@ -114,6 +114,15 @@
   100% { transform: scaleY(1); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .juice-stream { display: none; } }
+/* water: a tilted bottle pours into a glass, then lifts away */
+.pour-bottle { transform-box: fill-box; transform-origin: 50% 50%; animation: bottle-pour 1.9s ease both; }
+@keyframes bottle-pour {
+  0%   { transform: translateY(-16px) rotate(0deg); opacity: 0; }
+  18%  { transform: translateY(0) rotate(150deg); opacity: 1; }
+  80%  { transform: translateY(0) rotate(150deg); opacity: 1; }
+  100% { transform: translateY(-16px) rotate(0deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .pour-bottle { display: none; } }
 
 /* welcome drinks: paper cup opening fills, texts under glasses */
 .juice-top { animation: juice-top .5s 1.2s ease both; }

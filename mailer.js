@@ -121,7 +121,7 @@ function emailHtml(q, hasLogo, forOwner) {
   }).join('');
     // plate type of each meal, and the "charged extra" notes (shown only when the customer chose them)
   const plateMeals = (q.meals || []).filter(function (m) { return m.plateType; });
-  const platesHtml = plateMeals.map(function (m) { return detail(plateMeals.length > 1 ? T(m.label || m.meal) + ' - ' + T('Plate type') : 'Plate type', m.plateType); }).join('');
+  const platesHtml = plateMeals.map(function (m) { return detail(plateMeals.length > 1 ? T(m.label || m.meal) + ' - ' + T(m.plateKind || 'Plate type') : (m.plateKind || 'Plate type'), m.plateType); }).join('');
   const hasWater = (q.meals || []).some(function (m) { return (m.dishes || []).some(function (d) { return /water/i.test(d.cat || '') && /bisleri|tata/i.test(d.en || ''); }); });
   const sw2 = q.staffType === 'Girls' ? 'girls' : (q.staffType === 'Boys & Girls' ? 'boys and girls' : 'boys');
   const notesHtml = (q.staff !== '' && q.staff !== undefined ? detail('Note', 'Service ' + sw2 + ' are charged extra. The amount will be confirmed in your final quotation.') : '') +

@@ -158,8 +158,10 @@
       + '<rect x="-6.6" y="-12" width="1.8" height="22" rx=".9" fill="#fff" opacity=".5"/><ellipse class="sheen" cx="4" cy="-9" rx="1.2" ry="2" fill="#fff"/>';
   }
 
+    window.waterBottle = bottle;
   function pick(n, zone, cat) {
-    if (cat === 'Water Bottles') return bottle(n);
+
+            if (cat === 'Water Bottles') return (/\bcan\b/.test(n) && window.waterGlass) ? window.waterGlass(n) : bottle(n);
         if (cat === 'Ice Creams') return iceCup(n);
     if (cat === 'Sweets') return CUP.test(n) ? cupSweet(n) : sweet(n);
     if (cat === 'Roti') return /poori|puri/.test(n) ? null : bread(n);

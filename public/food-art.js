@@ -100,7 +100,7 @@
 
   const juiceColor = function (n) {
     n = n.toLowerCase();
-    return /orange/.test(n) ? '#f5a020' : /mango/.test(n) ? '#f7b92a' : /pineapple/.test(n) ? '#f2d04a'
+    return /water|bisleri|tata/.test(n) ? '#9fd8ee' : /orange/.test(n) ? '#f5a020' : /mango/.test(n) ? '#f7b92a' : /pineapple/.test(n) ? '#f2d04a'
       : /grape/.test(n) ? '#7a3a8a' : /watermelon|punch|rasna/.test(n) ? '#e8445a' : /carrot/.test(n) ? '#e87a1c'
       : /apple/.test(n) ? '#d8b04a' : /lemon|sapota|banana/.test(n) ? '#f2e58a' : /milk|badam/.test(n) ? '#f3e6c4'
       : /cocktail|mixed|fruit/.test(n) ? '#e8604a' : '#e8a040';
@@ -233,6 +233,28 @@
       + '<ellipse cx="0" cy="-8" rx="13.6" ry="2.4" fill="' + c + '"/>'
       + '<circle cx="-4" cy="-8" r=".9" fill="#6b8a2a"/><circle cx="3" cy="-7.6" r=".9" fill="#e0782a"/>'
       + '<ellipse cx="-5" cy="-8.6" rx="3.5" ry=".7" fill="#fff" opacity=".3"/>';
+  };
+
+    // A newly picked water bottle: a tilted bottle pours water into a glass, then glass and bottle stand side by side.
+  window.waterPour = function (name) {
+        var bottle = window.waterBottle || function () { return ''; };
+    var n = String(name).toLowerCase(), keep = window.glassStyle;
+    window.glassStyle = 'plastic';
+    var glass = window.juiceGlass(name, true);
+    window.glassStyle = keep;
+    return '<g transform="scale(.56) translate(0 16)">'
+      + '<g>' + glass + '</g>'
+      + '<g transform="translate(0 -54)"><g class="pour-bottle">' + bottle(n) + '</g></g>'
+      + '</g>';
+  };
+
+  // water shown at rest (item list, plate): just the glass of water
+  window.waterGlass = function (name) {
+    var keep = window.glassStyle;
+    window.glassStyle = 'plastic';
+    var glass = window.juiceGlass(name, false);
+    window.glassStyle = keep;
+    return glass;
   };
 
   window.foodArt = function (name, zone, cat) {

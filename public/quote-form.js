@@ -11,12 +11,15 @@
     'Breakfast': { cats: ['Sweets', 'South Indian Liquids', 'Pickles & Chutneys', 'Podulu', 'Tiffins', 'Hot Drinks', 'Water Bottles'], from: '06:00', to: '11:00',
       sessions: { Morning: { from: '06:00', to: '11:00' }, Night: { from: '19:00', to: '23:00' } } },
     'Lunch':             { cats: MAIN_MEAL, from: '11:00', to: '15:00' },
-    'Snacks / High Tea': { cats: ['Sweets', 'Hot Snacks', 'Chat Items', 'Fruit Juices & Fruit Chat', 'Hot Drinks', 'Special Items', 'Water Bottles'], from: '16:00', to: '19:00' },
+    'Snacks / High Tea': { cats: ['Sweets', 'Hot Snacks', 'Chat Items', 'Fruit Juices & Fruit Chat', 'Hot Drinks', 'Special Items', 'Water Bottles'], from: '15:00', to: '19:00' },
     'Dinner':            { cats: MAIN_MEAL, from: '19:00', to: '23:00' },
     'Saree':             { cats: ['Sweets', 'Saree Items', 'Special Items'], from: '09:00', to: '21:00' }
     
   };
     window.MEALS = MEALS;   // read by quote-picker.js for the meal tiles
+      const SHOW = { 'Breakfast': 'Tiffins' };
+  const show = function (n) { return SHOW[n] || n; };
+    window.showMeal = show;
   const EVENTS = ['Wedding / Reception', 'Engagement', 'Birthday Party', 'Housewarming', 'Baby Shower / Seemantham',
     'Saree / Half Saree Function', 'Pooja / Festival', 'Corporate Event', 'Other'];
   const WHATSAPP = '917794093779';
@@ -44,6 +47,7 @@
   // ---- fill the dropdowns ----
   fill($('q-type'), EVENTS);
   fill($('q-meal'), Object.keys(MEALS));
+    Array.prototype.forEach.call($('q-meal').options, function (o) { o.text = show(o.value); });
 
   const today = new Date();
   $('q-date').min = today.toISOString().slice(0, 10);
@@ -58,7 +62,7 @@
   function rec(n) { return store[n] || (store[n] = { picked: [], style: null, plate: '', time: '', guests: '', staff: 0, boys: 0, girls: 0 }); }
   function mealRange(name) { const m = MEALS[name]; return m.sessions ? (m.sessions[window.mealSession] || m.sessions.Morning) : m; }
   function mealLabel(name) {
-    const base = MEALS[name].sessions ? name + ' (' + window.mealSession + ')' : name;
+   const base = MEALS[name].sessions ? show(name) + ' (' + window.mealSession + ')' : show(name);
     return base + (window.menuModeLabel ? window.menuModeLabel(name) : '');
   }
 
@@ -83,7 +87,7 @@
     rowsHead.hidden = rowsBox.hidden = !sel.length;
     sel.forEach(function (n) {
       const row = el('div', 'mt-row');
-      row.appendChild(el('b', 'mt-name', n));
+      row.appendChild(el('b', 'mt-name', show(n)));
 
       const tl = el('label', 'mt-field'); tl.appendChild(el('span', '', 'Event time'));
       const s = document.createElement('select'); s.dataset.meal = n;
@@ -140,7 +144,7 @@
     sel.forEach(function (n) {
       const b = el('button', 'mt-tab' + (n === active ? ' active' : '')); b.type = 'button'; b.dataset.meal = n;
       b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', n === active ? 'true' : 'false'); b.tabIndex = n === active ? 0 : -1;
-      b.appendChild(el('span', 'mt-name', n));
+      b.appendChild(el('span', 'mt-name', show(n)));
       b.appendChild(el('span', 'mt-n', '0'));
       b.addEventListener('click', function () { activate(n); });
       tabBox.appendChild(b);
@@ -235,34 +239,56 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
   window.staffCounts = staffCounts;
   const staffTypeNow = function () { const c = staffCounts(); return c.boys && c.girls ? 'Boys & Girls' : (c.girls ? 'Girls' : 'Boys'); };
 
-  // one  - [ n ] +  stepper for boys or girls, for one meal
-  function stepper(mealName, title, key) {
-    const box = el('div', 'staff-who');
-    const lab = el('span', 'staff-who-l', title); lab.id = 'sw-' + key + '-' + order.indexOf(mealName);
-    const ctl = el('div', 'qs-step'); ctl.setAttribute('role', 'group'); ctl.setAttribute('aria-labelledby', lab.id);
-    const minus = el('button', '', '\u2212'); minus.type = 'button'; minus.setAttribute('aria-label', 'One fewer ' + key + ' for ' + mealName);
-    const plus = el('button', '', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'One more ' + key + ' for ' + mealName);
-    const inp = document.createElement('input');
-    inp.type = 'number'; inp.min = '0'; inp.max = '99'; inp.inputMode = 'numeric'; inp.value = String(clampStaff(rec(mealName)[key]));
-    inp.setAttribute('aria-labelledby', lab.id);
-    const set = function (v) { rec(mealName)[key] = clampStaff(v); inp.value = String(rec(mealName)[key]); staffTotal(); };
-    minus.addEventListener('click', function () { set(+inp.value - 1); });
-    plus.addEventListener('click', function () { set(+inp.value + 1); });
-    inp.addEventListener('change', function () { set(inp.value); });
-    ctl.appendChild(minus); ctl.appendChild(inp); ctl.appendChild(plus);
-    box.appendChild(lab); box.appendChild(ctl);
+    // Service staff: first the customer taps WHICH MEAL, then a drop-down for boys and one for girls appears for that meal.
+  let staffMeal = null, staffAuto = false;   // staffAuto: chosen for them because it is the only meal
+  const staffBadge = function (n) { const r = rec(n), t = clampStaff(r.boys) + clampStaff(r.girls); return t ? String(t) : ''; };
+  function staffSelect(mealName, title, key) {
+    const box = el('label', 'staff-who');
+    box.appendChild(el('span', 'staff-who-l', title));
+    const s = document.createElement('select');
+    const have = clampStaff(rec(mealName)[key]);
+    for (let i = 0; i <= Math.max(50, have); i++) s.appendChild(new Option(String(i), String(i)));
+    s.value = String(have);
+    s.addEventListener('change', function () { rec(mealName)[key] = clampStaff(s.value); staffTotal(); paintBadges(); });
+    box.appendChild(s);
     return box;
+  }
+  let staffChips = null, staffPick = null, staffMeals = [];
+  function paintBadges() {   // the gold number on each meal = how many staff it has
+    if (!staffChips) return;
+    Array.prototype.forEach.call(staffChips.children, function (b, i) {
+      const n = staffMeals[i], on = n === staffMeal, t = staffBadge(n);
+      b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.lastChild.textContent = t; b.lastChild.hidden = !t;
+    });
+  }
+  function paintStaffPick() {   // the drop-downs for the chosen meal
+    staffPick.innerHTML = '';
+    if (!staffMeal) { staffPick.appendChild(el('p', 'staff-empty', 'Choose a meal above to set its service staff.')); return; }
+    staffPick.appendChild(el('b', 'staff-for', show(staffMeal)));
+    const pair = el('div', 'staff-pair');
+    pair.appendChild(staffSelect(staffMeal, 'Boys', 'boys'));
+    pair.appendChild(staffSelect(staffMeal, 'Girls', 'girls'));
+    staffPick.appendChild(pair);
   }
   function renderStaff() {
     staffRows.innerHTML = '';
-    sel.filter(needsStaff).forEach(function (n) {
-      const row = el('div', 'staff-row');
-      row.appendChild(el('span', 'staff-meal', n));
-      const pair = el('div', 'staff-pair');
-      pair.appendChild(stepper(n, 'Boys', 'boys'));
-      pair.appendChild(stepper(n, 'Girls', 'girls'));
-      row.appendChild(pair); staffRows.appendChild(row);
+    staffMeals = sel.filter(needsStaff);
+    if (staffMeals.indexOf(staffMeal) < 0) staffMeal = null;
+    if (staffMeals.length === 1) { staffMeal = staffMeals[0]; staffAuto = true; }   // only one meal: nothing to choose
+    else if (staffAuto) { staffMeal = null; staffAuto = false; }                    // two or more meals: customer picks
+    if (!staffMeals.length) { staffChips = staffPick = null; staffTotal(); return; }
+    staffChips = el('div', 'staff-meals'); staffChips.setAttribute('role', 'radiogroup'); staffChips.setAttribute('aria-labelledby', 'qs-staff-l');
+    staffPick = el('div', 'staff-pick');
+    staffMeals.forEach(function (n) {
+      const b = el('button', 'staff-chip'); b.type = 'button'; b.setAttribute('role', 'radio');
+     b.appendChild(el('span', '', show(n)));
+      const bd = el('em', 'staff-badge'); bd.hidden = true; b.appendChild(bd);
+      b.addEventListener('click', function () { staffMeal = n; staffAuto = false; paintBadges(); paintStaffPick(); });
+      staffChips.appendChild(b);
     });
+    staffRows.appendChild(staffChips); staffRows.appendChild(staffPick);
+    paintBadges(); paintStaffPick();
     staffTotal();
   }
 
@@ -279,8 +305,8 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
       box.innerHTML = '';
       sel.filter(function (n) { return styleKind(n) === pair[0]; }).forEach(function (n) {
         const row = el('div', 'style-row');
-        if (sel.length > 1) row.appendChild(el('b', 'style-meal', n));
-        const grp = el('div', 'qs-grid'); grp.setAttribute('role', 'radiogroup'); grp.setAttribute('aria-label', n);
+        if (sel.length > 1) row.appendChild(el('b', 'style-meal', show(n)));
+        const grp = el('div', 'qs-grid'); grp.setAttribute('role', 'radiogroup'); grp.setAttribute('aria-label', show(n));
         STYLE_OPTS[pair[0]].forEach(function (o) {
           const lab = el('label', 'qs-opt');
           const inp = document.createElement('input'); inp.type = 'radio'; inp.name = 'q-' + pair[0] + '-' + order.indexOf(n); inp.value = o[0];
@@ -383,7 +409,11 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
   function title(m) { return (m.label || m.meal) + (m.time ? ' · ' + m.time : '') + (m.guests ? ' · ' + m.guests + ' guests' : ''); }
   // plate the customer chose for a meal (only the four leaf plates are listed in the quotation)
   const PLATE_IDS = ['banana', 'yellow', 'green', 'leaf'];
-  function plateTypeOf(st) {
+      function plateTypeOf(st) {
+    if (st && st.drink) {
+      const g = (window.GLASSES || []).filter(function (x) { return x.id === st.glass; })[0];
+      return g ? g.label : '';
+    }
     const id = st && st.vessel;
     if (PLATE_IDS.indexOf(id) < 0) return '';
     const v = (window.VESSELS || []).filter(function (x) { return x.id === id; })[0];
@@ -396,7 +426,7 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
            const r = rec(n);
       const hasStaff = needsStaff(n) && (window.stepsOn ? !!window.stepsOn().staff : true);
       return { meal: n, label: mealLabel(n), menu: window.menuModeOf ? window.menuModeOf(n) : '', time: r.time,
-        guests: r.guests || '', staff: hasStaff ? clampStaff(r.staff) : '', boys: hasStaff ? clampStaff(r.boys) : '', girls: hasStaff ? clampStaff(r.girls) : '', serving: servingOf(n), plateType: plateTypeOf(r.style), picked: r.picked, lines: dishLines(r.picked), plate: r.plate };
+        guests: r.guests || '', staff: hasStaff ? clampStaff(r.staff) : '', boys: hasStaff ? clampStaff(r.boys) : '', girls: hasStaff ? clampStaff(r.girls) : '', serving: servingOf(n),plateType: plateTypeOf(r.style), plateKind: (r.style && r.style.drink) ? 'Glass type' : 'Plate type', picked: r.picked,lines: dishLines(r.picked), plate: r.plate };
     });
   }
 
@@ -416,7 +446,7 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
       if (window.menuModeNeeded && window.menuModeNeeded(n)) return stop(n, 'Please choose the Standard Menu or the All Events Menu for your ' + n.toLowerCase() + '.');
     }
     for (let i = 0; i < meals.length; i++) {
-      if (!meals[i].picked.length) return stop(meals[i].meal, 'Please pick at least one dish for ' + meals[i].meal + '.');
+      if (!meals[i].picked.length) return stop(meals[i].meal, 'Please pick at least one dish for ' + show(meals[i].meal) + '.');
     }
 
     const btn = $('quote-btn');
@@ -427,7 +457,7 @@ const listText = function (a) { return a.length ? a.join(', ') : 'None'; };
     const cur = meals.filter(function (m) { return m.meal === active; })[0];
     if (cur) cur.plate = png;
     const payload = Object.assign({}, d, { meals: meals.map(function (m) {
-           return { meal: m.meal, label: m.label, menu: m.menu, time: m.time, guests: m.guests, staff: m.staff, boys: m.boys, girls: m.girls, serving: m.serving, plateType: m.plateType || '', plate: m.plate || '',
+           return { meal: m.meal, label: m.label, menu: m.menu, time: m.time, guests: m.guests, staff: m.staff, boys: m.boys, girls: m.girls, serving: m.serving, plateType: m.plateType || '', plateKind: m.plateKind || '', plate: m.plate || '',
         dishes: m.picked.map(function (p) { return { en: p.en, zone: p.zone, cat: p.cat || window.ZONE_LABELS[p.zone] }; }) };
     }) });
 

@@ -13,6 +13,7 @@
       planner.classList.add('enter');
       document.dispatchEvent(new Event('planner-open'));  // app.js redraws the plate
       window.scrollTo(0, 0);
+            try { history.pushState({ planner: true }, '', location.pathname + location.search); } catch (e) {}   // back swipe now closes the planner, not the site
     }, 450);
   }
 
@@ -27,9 +28,17 @@
   document.querySelectorAll('.plan-btn').forEach(function (b) {
     b.addEventListener('click', function () { if (planner.hidden) openPlanner(); });
   });
-  document.getElementById('back-btn').addEventListener('click', closePlanner);
+   document.getElementById('back-btn').addEventListener('click', function () {
+    if (history.state && history.state.planner) history.back();   // popstate below closes the planner
+    else closePlanner();
+  });
+  window.addEventListener('popstate', function () { if (!planner.hidden) closePlanner(); });   // phone back swipe / browser back
   document.querySelectorAll('.nav nav a, .nav .brand').forEach(function (a) {
-    a.addEventListener('click', function () { if (!planner.hidden) closePlanner(); });
+       a.addEventListener('click', function () {
+      if (planner.hidden) return;
+      try { if (history.state && history.state.planner) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+      closePlanner();
+    });
   });
 
   // phone menu closes after a tap (same as the old site)

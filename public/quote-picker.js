@@ -84,7 +84,7 @@ var mealGrp = el('div', 'qp-meals'); mealGrp.setAttribute('role', 'group'); meal
 
     /* ---- Breakfast: Morning / Night tabs (shown only when Breakfast is one of the chosen meals) ---- */
   var sesBox = el('div', 'qf-pick wide'); sesBox.hidden = true;
-  var sesLeg = el('span', 'qf-legend', 'Breakfast time'); sesLeg.id = 'qp-ses-l';
+  var sesLeg = el('span', 'qf-legend', 'Tiffins time'); sesLeg.id = 'qp-ses-l';
   var sesGrp = el('div', 'qp-meals'); sesGrp.setAttribute('role', 'radiogroup'); sesGrp.setAttribute('aria-labelledby', 'qp-ses-l');
   sesBox.appendChild(sesLeg); sesBox.appendChild(sesGrp);
   function sesRange(name) {

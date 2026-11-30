@@ -162,6 +162,10 @@ function buildTabs() {
   const cats = window.MENU.map(function (c) { return c.category; })
     .filter(function (c) { return !state.allowed || state.allowed.indexOf(c) >= 0; })
     .sort(function (a, b) { return (a === 'Water Bottles') - (b === 'Water Bottles'); });   // water bottles last
+      if (state.meal === 'Breakfast') {   // Breakfast: Tiffins first, Sweets last
+    const rank = function (c) { return c === 'Tiffins' ? 0 : c === 'Sweets' ? 2 : 1; };
+    cats.sort(function (a, b) { return rank(a) - rank(b); });
+  }
   const groups = cats.map(function (c) { return { id: 'cat:' + c, label: c, zone: zoneOfCat(c), cats: [c] }; });
   if (!groups.length) {   // nothing in menu.js matches this meal: say so instead of failing silently
     console.warn('Planner: no menu category matches this meal. Meal wants:', state.allowed,
@@ -178,7 +182,7 @@ function buildTabs() {
   if (groups.length > 1) groups.unshift({ id: 'all', label: 'All', zone: null, cats: cats });
   groups.forEach(function (g) {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'tab'; b.dataset.id = g.id; b.textContent = g.label;
+    b.type = 'button'; b.className = 'tab'; b.dataset.id = g.id; b.textContent = (g.label === 'Water Bottles') ? 'Water' : g.label;
     b.addEventListener('click', function () { showGroup(g); });
     tabs.appendChild(b);
   });
@@ -219,7 +223,7 @@ window.setPicked = function (arr) {
   redrawDishes('*');
   renderPicked();
 };
-window.getPlateStyle = function () { return { vessel: state.vessel && state.vessel.id, glass: window.glassStyle }; };
+window.getPlateStyle = function () { return { vessel: state.vessel && state.vessel.id, glass: window.glassStyle, drink: !!state.drink }; };
 window.setPlateStyle = function (s) {
   if (!s) return;
   if (state.drink) {

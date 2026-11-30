@@ -122,7 +122,7 @@
     chosenMeals().filter(offers).forEach(function (m, n) {
       var row = el('div', 'mf-row'); row.dataset.meal = m;
       var lg = el('span', 'qf-legend'); lg.id = 'mf-type-l' + n;
-      lg.appendChild(el('b', 'mf-row-meal', m)); lg.appendChild(document.createTextNode(' '));
+      lg.appendChild(el('b', 'mf-row-meal', window.showMeal ? window.showMeal(m) : m)); lg.appendChild(document.createTextNode(' '));
       lg.appendChild(el('span', '', 'Which menu would you like?'));
       var cards = el('div', 'qp-meals'); cards.setAttribute('role', 'radiogroup'); cards.setAttribute('aria-labelledby', lg.id);
       OPTIONS.forEach(function (o, k) {

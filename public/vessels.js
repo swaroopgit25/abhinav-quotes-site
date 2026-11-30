@@ -3,7 +3,7 @@
 
 window.ZONE_LABELS = {
   starter: 'Starters', sweet: 'Sweets', side: 'Sides', extra: 'Default items', special: 'Special',
-  rice: 'Rice', curry: 'Curries', drink: 'Drinks', water: 'Water Bottles'
+  rice: 'Rice', curry: 'Curries', drink: 'Drinks',water: 'Water'
 };
 
 // Six slots placed in a ring around the centre, plus rice in the middle.
@@ -286,7 +286,7 @@ window.renderVessel = function (svg, vessel) {
   html += '</g>';
   if (vessel.outside) {   // space outside the banana leaf: water bottles on top, cup sweets underneath
     html += '<g class="slots"><rect class="slot" x="130" y="12" width="340" height="108" rx="20"/>'
-      + '<text class="slot-label out-label" data-for="water" x="300" y="70">Water Bottles</text>'
+      + '<text class="slot-label out-label" data-for="water" x="300" y="70">Water</text>'
       + '<rect class="slot" x="90" y="480" width="420" height="112" rx="20"/>'
       + '<text class="slot-label out-label" data-for="cup" x="300" y="540">Cup Sweets</text></g>';
   }
@@ -387,7 +387,7 @@ function outsideHtml(list, ys, newKey, xs) {
     const x = xs ? xs[i % xs.length] : 300 + (c - (inRow - 1) / 2) * gap, y = ys[r];
     const isNew = newKey === '*' || newKey === d.key;
     html += '<g><title>' + escapeXml(d.en) + '</title><g transform="translate(' + x.toFixed(1) + ' ' + y + ') scale(' + sc.toFixed(2) + ')">'
-      + '<g class="dish-blob' + (isNew ? ' new' : '') + '">' + window.foodArt(d.en, d.zone, d.cat) + '</g></g>'
+      + '<g class="dish-blob' + (isNew ? ' new' : '') + '">' + ((isNew && d.cat === 'Water Bottles' && /\bcan\b/i.test(d.en) && window.waterPour) ? window.waterPour(d.en) : window.foodArt(d.en, d.zone, d.cat)) + '</g></g>'
       + (rows === 1 && !xs ? '<text class="dish-text" x="' + x.toFixed(1) + '" y="' + (y + 22 * sc + 10).toFixed(1) + '" fill="#fff">' + escapeXml(d.en) + '</text>' : '') + '</g>';
   });
   return html;

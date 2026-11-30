@@ -318,7 +318,7 @@ async function buildQuotePdf(q) {
   section('EVENT');
   row('Event type', q.eventType || '-');
   row('Event date', q.date || '-');
- row('Meals', mealList.map(function (m) { return m.meal || mealName(m); }).join(', ') || '-');
+ row('Meals', mealList.map(function (m) { return m.meal === 'Breakfast' ? 'Tiffins' : (m.meal || mealName(m)); }).join(', ') || '-');
   y -= 6;
 
   // ---------- the menu: each meal = gold heading with a line, then the dishes (no pictures, like the order PDF) ----------
@@ -374,7 +374,7 @@ async function buildQuotePdf(q) {
   if (q.sweet) row('Sweetness level', q.sweet);
   row('Pickup / delivery', q.fulfil || '-');
   if (q.style && !mealList.some(function (m) { return m.serving; })) row('Serving style', q.style);
-  plateMeals.forEach(function (m) { row(plateMeals.length > 1 ? tr(mealName(m)) + ' - ' + tr('Plate type') : 'Plate type', tr(m.plateType)); });
+  plateMeals.forEach(function (m) { const kind = m.plateKind || 'Plate type'; row(plateMeals.length > 1 ? tr(mealName(m)) + ' - ' + tr(kind) : kind, tr(m.plateType)); });
   const extras = (q.extras || []).map(function (e) {
     return e === 'Live counter' && (q.live || []).length ? tr('Live counter') + ' (' + q.live.map(tr).join(', ') + ')' : tr(e);
   });
