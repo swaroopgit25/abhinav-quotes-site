@@ -643,7 +643,7 @@ window.scrollTo(0, 0);
       [3.04, function () { showSlot(6); }],
       [3.11, function () { showSlot(7); }],
       [4.3,  function () { title.classList.add('docked'); }],
-      [4.4,  function () { root.classList.add('cin-navin'); root.classList.remove('cin-lock'); }],
+      [4.4, function () { root.classList.add('cin-navin'); }],
       [4.55, function () { root.classList.add('cin-subin'); moteOn = true; }],
       [4.6,  function () { showTop(0); }],
       [4.66, function () { showTop(1); }],
