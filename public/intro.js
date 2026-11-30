@@ -679,7 +679,7 @@ window.scrollTo(0, 0);
     clearTimeout(rzTimer);
     rzTimer = setTimeout(function () {
       if (!started) return;
-      if (!done) finish();
+      
       size(); initMotes();
     }, 150);
   });
