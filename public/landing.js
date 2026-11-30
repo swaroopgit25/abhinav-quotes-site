@@ -18,11 +18,16 @@
   }
 
   function closePlanner() {
+    var de = document.documentElement;
+    de.style.scrollBehavior = 'auto';            // jump to the top, never glide down from the planner's scroll position
+    de.classList.add('cin-snap');                // hero layers appear in their final state, no fade-in from blank
     planner.hidden = true;
     landing.hidden = false;
-    landing.classList.add('returning');
-    setTimeout(function () { landing.classList.remove('returning'); }, 600);
     window.scrollTo(0, 0);
+    void landing.offsetWidth;                    // lay the page out before the soft fade starts
+    landing.classList.add('returning');
+    requestAnimationFrame(function () { requestAnimationFrame(function () { de.classList.remove('cin-snap'); de.style.scrollBehavior = ''; }); });
+    setTimeout(function () { landing.classList.remove('returning'); }, 380);
   }
 
   document.querySelectorAll('.plan-btn').forEach(function (b) {
