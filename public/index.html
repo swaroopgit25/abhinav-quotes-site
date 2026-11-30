@@ -3,6 +3,18 @@
 
 <head>
   <meta charset="UTF-8" />
+
+<script>
+  (function () {
+    var r = document.documentElement;
+    try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+    r.className += ' cin-js cin-lock';
+    setTimeout(function () {
+      if (!window.__cinAlive) { r.className = r.className.replace(' cin-lock', '') + ' cin-done'; }
+    }, 4000);
+  })();
+</script>
+
  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <!-- Prevent white flash before stylesheets load -->
@@ -43,18 +55,7 @@
     <link rel="stylesheet" href="./polish.css">
 <link rel="preload" as="image" href="./assets/leaf-cutout.webp">
 
-<script>
-  (function () {
-    var r = document.documentElement;
-    try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
-    r.className += ' cin-js cin-lock';
-    setTimeout(function () {
-      if (!window.__cinAlive) { r.className = r.className.replace(' cin-lock', '') + ' cin-done'; }
-    }, 4000);
-  })();
-</script>
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"CateringBusiness","name":"Abhinav Caterers",
@@ -678,7 +679,7 @@
    <script src="dish-art.js"></script>
   <script src="vessels.js"></script>
   <script src="landing.js"></script>
-  
+
   <script src="app.js"></script>
         <script src="quote-form.js"></script>
     <script src="quote-picker.js"></script>   <!-- NEW -->
